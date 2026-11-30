@@ -56,6 +56,8 @@
   .ring-center .of { color: var(--muted); font-weight: 600; }
   .status { text-align: center; font-weight: 700; min-height: 24px; margin-top: 4px; }
 
+  .done-btn { width: 100%; margin-top: 16px; padding: 22px 0; font-size: 22px; box-shadow: 0 10px 30px #ff7a2f44; }
+  .btn.done-btn.after { background: var(--panel2); box-shadow: none; font-size: 17px; padding: 16px 0; }
   .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
   .btn { background: var(--panel2); border-radius: 14px; padding: 14px 0; font-weight: 800; font-size: 18px;
     transition: transform .08s, background .2s; }
@@ -174,14 +176,8 @@
       </div>
       <div class="status" id="status"></div>
 
-      <div class="quick">
-        <button class="btn" data-add="1">+1</button>
-        <button class="btn" data-add="5">+5</button>
-        <button class="btn" data-add="10">+10</button>
-        <button class="btn" id="customBtn">+?</button>
-      </div>
-      <button class="btn primary wide" id="tapBtn">👆 Rep Counter Mode</button>
-      <div style="text-align:center"><button class="linkbtn" id="undoBtn">Undo last set</button></div>
+      <button class="btn primary done-btn" id="doneBtn">✅ I did my 20</button>
+      <div style="text-align:center"><button class="linkbtn" id="undoBtn">Undo</button></div>
     </div>
 
     <div class="card">
@@ -233,19 +229,18 @@
   <section id="view-settings" class="hidden">
     <div class="card">
       <h3>Settings</h3>
-      <label class="set">Daily goal <input type="number" id="goalInput" min="1" max="500"></label>
+      <label class="set">Pushups per set (daily goal) <input type="number" id="goalInput" min="1" max="500"></label>
       <label class="set">Sound effects <input type="checkbox" id="soundInput"></label>
       <label class="set">Vibration <input type="checkbox" id="vibeInput"></label>
       <label class="set">Reminder notifications (while app is open) <input type="checkbox" id="notifInput"></label>
-      <p class="muted small">Changing the goal only affects today and future days.</p>
+      <p class="muted small">Changing this only affects today and future days.</p>
     </div>
     <div class="card">
       <h3>How to play</h3>
       <ul class="muted small" style="padding-left:18px">
-        <li><b>1 XP</b> per pushup. Hit your daily goal for <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
+        <li>Tap <b>I did my 20</b> after your set. <b>1 XP</b> per pushup. Finishing your set gives for <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
         <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
-        <li>In Rep Counter Mode, put your phone under your face and tap the button with your nose (or chest) at the bottom of each rep. You can also press Space.</li>
       </ul>
     </div>
     <div class="card">
@@ -260,16 +255,6 @@
     </div>
   </section>
 </main>
-
-<div id="tapOverlay" class="hidden">
-  <p class="muted">Tap the circle once per rep. Nose-taps count. 👃</p>
-  <button id="tapPad">0</button>
-  <p id="tapHint" class="muted small"></p>
-  <div class="row" style="width:min(78vw,340px)">
-    <button class="btn" id="tapCancel" style="font-size:15px">Cancel</button>
-    <button class="btn primary" id="tapSave" style="font-size:15px">Save set</button>
-  </div>
-</div>
 
 <nav>
   <button data-view="today" class="active"><span>💪</span>Today</button>
@@ -303,14 +288,14 @@
 
   // ---------- Daily side quests (deterministic per date) ----------
   const QUESTS = [
-    { icon: '⚡', title: 'Lightning Round', desc: 'Do all your reps in a single set.', check: (d) => d.sets.some((s) => s.n >= d.g) },
-    { icon: '🌅', title: 'Early Riser', desc: 'Log your first set before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
-    { icon: '🧱', title: 'Brick by Brick', desc: 'Split it into at least 4 sets.', check: (d) => d.sets.length >= 4 },
-    { icon: '🚀', title: 'Overdrive', desc: 'Go 25% past your goal.', check: (d, r) => r >= Math.ceil(d.g * 1.25) },
-    { icon: '⏱️', title: 'Before Lunch', desc: 'Hit your goal before noon.', check: (d) => cumulativeHitBefore(d, 12) },
-    { icon: '🎯', title: 'Double Up', desc: 'Finish in exactly 2 sets.', check: (d, r) => d.sets.length === 2 && r >= d.g },
-    { icon: '🌙', title: 'Night Shift', desc: 'Log a set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
-    { icon: '💯', title: 'Halfway Hero', desc: 'Do half your goal in one set.', check: (d) => d.sets.some((s) => s.n >= Math.ceil(d.g / 2)) },
+    { icon: '🌅', title: 'Early Riser', desc: 'Do your set before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
+    { icon: '⏱️', title: 'Before Lunch', desc: 'Do your set before noon.', check: (d) => cumulativeHitBefore(d, 12) },
+    { icon: '🥪', title: 'Lunch Break', desc: 'Do your set between noon and 2 PM.', check: (d) => d.sets.some((s) => { const h = new Date(s.t).getHours(); return h >= 12 && h < 14; }) },
+    { icon: '🌙', title: 'Night Shift', desc: 'Do a set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
+    { icon: '🚀', title: 'Double Down', desc: 'Do a bonus second set today.', check: (d) => d.sets.length >= 2 },
+    { icon: '🧱', title: 'Hat Trick', desc: 'Do three sets today.', check: (d) => d.sets.length >= 3 },
+    { icon: '🌗', title: 'Bookends', desc: 'One set before noon and one after 6 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 12) && d.sets.some((s) => new Date(s.t).getHours() >= 18) },
+    { icon: '⚡', title: 'First Thing', desc: 'Do your set before 8 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 8) },
   ];
   function cumulativeHitBefore(d, hour) {
     let sum = 0;
@@ -371,9 +356,8 @@
     { id: 't500', e: '🏋️', n: 'Iron Arms', d: '500 total pushups', xp: 75, test: (r) => r.total >= 500 },
     { id: 't1k', e: '🦍', n: 'Gorilla', d: '1,000 total pushups', xp: 150, test: (r) => r.total >= 1000 },
     { id: 't5k', e: '🗿', n: 'Unbreakable', d: '5,000 total pushups', xp: 500, test: (r) => r.total >= 5000 },
-    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Double your goal in a day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
-    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 in one day', xp: 100, test: (r) => r.maxDay >= 100 },
-    { id: 'set20', e: '⚡', n: 'One & Done', d: '20+ reps in a single set', xp: 30, test: () => allSets().some((s) => s.n >= 20) },
+    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Two sets in one day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
+    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 in one day (5 sets)', xp: 100, test: (r) => r.maxDay >= 100 },
     { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
     { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
     { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', xp: 20, test: (r) => r.used >= 1 },
@@ -506,13 +490,17 @@
 
     // ring
     $('todayCount').textContent = reps; $('goalLbl').textContent = goal;
+    const sets = (S.days[k]?.sets || []).length;
+    $('doneBtn').textContent = hit ? `💪 Bonus set of ${S.goal} (+XP)` : `✅ I did my ${S.goal}`;
+    $('doneBtn').classList.toggle('after', hit);
+    $('undoBtn').classList.toggle('hidden', !sets);
     const C = 326.73, frac = Math.min(1, reps / goal);
     $('ring').style.strokeDashoffset = C * (1 - frac);
     $('ring').classList.toggle('done', hit);
 
     const left = goal - reps, hour = new Date().getHours();
     let status;
-    if (hit) status = reps > goal ? `🏆 Goal smashed by ${reps - goal}! Bonus reps = bonus XP` : '🏆 Goal complete! See you tomorrow.';
+    if (hit) status = reps > goal ? `🏆 ${sets} sets today. Beast mode!` : '🏆 Done for today. See you tomorrow!';
     else if (reps === 0) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
     else status = `${left} to go${left <= 5 ? ' — almost there!' : ''}`;
     if (!hit && hour >= 20 && r.streak > 0) status = `⚠️ ${left} reps left to save your ${r.streak}-day streak!`;
@@ -553,9 +541,9 @@
     $('sXp').textContent = r.xp.toLocaleString(); $('sFrz').textContent = r.used;
 
     // today's log
-    const sets = S.days[k]?.sets || [];
-    $('log').innerHTML = sets.length
-      ? sets.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.n} reps</b></li>`).join('')
+    const todaySets = S.days[k]?.sets || [];
+    $('log').innerHTML = todaySets.length
+      ? todaySets.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.n} reps</b></li>`).join('')
       : '<li class="muted">No sets yet today.</li>';
 
     // badges
@@ -572,35 +560,8 @@
     save();
   }
 
-  // ---------- Tap / rep counter mode ----------
-  let tapCount = 0, lastTap = 0;
-  const tapHints = ['Nice!', 'Keep going', 'Strong!', 'Breathe', 'Chest to the floor', "Don't stop now", 'Beast!'];
-  function openTap() { tapCount = 0; $('tapPad').textContent = '0'; $('tapHint').textContent = ''; $('tapOverlay').classList.remove('hidden'); }
-  function closeTap() { $('tapOverlay').classList.add('hidden'); }
-  function tapRep() {
-    const now = Date.now();
-    if (now - lastTap < 250) return; // debounce accidental double-taps
-    lastTap = now; tapCount++;
-    const pad = $('tapPad'); pad.textContent = tapCount;
-    pad.classList.add('pulse'); setTimeout(() => pad.classList.remove('pulse'), 80);
-    const goal = dayGoal(todayKey()), totalNow = dayReps(todayKey()) + tapCount;
-    if (totalNow === goal) { beep(988, 0.25, 'triangle', 0.25); vibrate([50, 30, 50]); $('tapHint').textContent = '🎯 That\'s your daily goal! Keep going or save.'; }
-    else { beep(440 + (tapCount % 8) * 60, 0.06); vibrate(15); if (tapCount % 5 === 0) $('tapHint').textContent = tapHints[(tapCount / 5) % tapHints.length | 0]; }
-  }
-  $('tapPad').addEventListener('pointerdown', (e) => { e.preventDefault(); tapRep(); });
-  $('tapBtn').onclick = openTap;
-  $('tapCancel').onclick = closeTap;
-  $('tapSave').onclick = (e) => { closeTap(); if (tapCount > 0) addReps(tapCount, e); };
-  document.addEventListener('keydown', (e) => {
-    if ($('tapOverlay').classList.contains('hidden')) return;
-    if (e.code === 'Space') { e.preventDefault(); tapRep(); }
-    if (e.code === 'Escape') closeTap();
-    if (e.code === 'Enter') $('tapSave').click();
-  });
-
   // ---------- Wiring ----------
-  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', (e) => addReps(+b.dataset.add, e)));
-  $('customBtn').onclick = (e) => { const v = prompt('How many pushups in this set?', '20'); if (v) addReps(parseInt(v, 10), e); };
+  $('doneBtn').onclick = (e) => addReps(S.goal, e);
   $('undoBtn').onclick = undo;
 
   document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
