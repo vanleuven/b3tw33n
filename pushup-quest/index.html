@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pushup Quest</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #0f1222; --panel: #191d33; --panel2: #232842; --text: #eef0fa; --muted: #9aa0bf;
+    --accent: #ff7a2f; --accent2: #ffc23d; --good: #3ddc97; --ice: #6cc8ff; --bad: #ff5d6c;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom)); }
+  main { max-width: 560px; margin: 0 auto; }
+  h1, h2, h3 { margin: 0; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; }
+  .brand span { color: var(--accent); }
+  .chips { display: flex; gap: 8px; }
+  .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; gap: 6px; }
+  .chip.fire { color: var(--accent2); }
+  .chip.ice { color: var(--ice); }
+
+  .card { background: var(--panel); border-radius: var(--radius); padding: 18px; margin: 12px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  /* Level bar */
+  .level-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .level-row b { font-size: 18px; }
+  .bar { height: 12px; background: var(--panel2); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s cubic-bezier(.2,.9,.3,1.2); }
+
+  /* Ring */
+  .ring-wrap { position: relative; width: 230px; height: 230px; margin: 6px auto 4px; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { stroke: var(--panel2); }
+  .ring-fg { stroke: url(#grad); transition: stroke-dashoffset .7s cubic-bezier(.2,.9,.3,1.1); }
+  .ring-fg.done { stroke: var(--good); }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-center .big { font-size: 64px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ring-center .of { color: var(--muted); font-weight: 600; }
+  .status { text-align: center; font-weight: 700; min-height: 24px; margin-top: 4px; }
+
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+  .btn { background: var(--panel2); border-radius: 14px; padding: 14px 0; font-weight: 800; font-size: 18px;
+    transition: transform .08s, background .2s; }
+  .btn:active { transform: scale(.94); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #ff4f6d); }
+  .btn.wide { width: 100%; margin-top: 10px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .linkbtn { background: none; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 6px; }
+
+  /* Tap mode */
+  #tapOverlay { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px; gap: 18px; }
+  #tapPad { width: min(78vw, 340px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff9a55, var(--accent) 45%, #c83a5a);
+    box-shadow: 0 20px 60px #ff7a2f55; font-size: 110px; font-weight: 900; font-variant-numeric: tabular-nums;
+    user-select: none; touch-action: manipulation; transition: transform .07s; }
+  #tapPad.pulse { transform: scale(.93); }
+  #tapOverlay p { margin: 0; text-align: center; max-width: 340px; }
+
+  /* Quest */
+  .quest { display: flex; gap: 12px; align-items: center; }
+  .quest .icon { font-size: 30px; }
+  .quest.done { opacity: .65; }
+  .quest.done .qtitle::after { content: " ✓"; color: var(--good); }
+  .qtitle { font-weight: 700; }
+
+  /* Heatmap */
+  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+  .heat div { aspect-ratio: 1; border-radius: 6px; background: var(--panel2); position: relative; font-size: 10px;
+    display: flex; align-items: center; justify-content: center; color: #0008; font-weight: 700; }
+  .heat .l1 { background: #6b3a2a; } .heat .l2 { background: #b85a2c; } .heat .l3 { background: var(--accent); }
+  .heat .l4 { background: var(--good); } .heat .frz { background: var(--ice); }
+  .heat .today { outline: 2px solid var(--text); outline-offset: 1px; }
+  .heat .future { opacity: .25; }
+  .dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--panel2); border-radius: 14px; padding: 12px; }
+  .stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+
+  /* Badges */
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .badge { background: var(--panel2); border-radius: 14px; padding: 12px 8px; text-align: center; }
+  .badge .e { font-size: 32px; display: block; }
+  .badge .n { font-weight: 700; font-size: 13px; display: block; margin-top: 4px; }
+  .badge .d { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .badge.locked .e { filter: grayscale(1) brightness(.5); }
+  .badge.locked .n { color: var(--muted); }
+
+  /* Log */
+  .log { list-style: none; padding: 0; margin: 8px 0 0; }
+  .log li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--panel2); }
+
+  /* Nav */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #0f1222ee; backdrop-filter: blur(10px);
+    border-top: 1px solid var(--panel2); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  nav button { flex: 1; max-width: 140px; background: none; padding: 10px 0 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  nav button span { display: block; font-size: 22px; }
+  nav button.active { color: var(--accent); }
+
+  /* Toast */
+  #toasts { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; flex-direction: column;
+    align-items: center; gap: 8px; z-index: 100; pointer-events: none; padding: 0 16px; }
+  .toast { background: var(--panel2); border: 1px solid #ffffff22; border-radius: 14px; padding: 10px 16px; font-weight: 700;
+    box-shadow: 0 10px 30px #0008; animation: pop .35s cubic-bezier(.2,.9,.3,1.4); max-width: 100%; }
+  .toast.gold { background: linear-gradient(135deg, #5a3a10, #7a4a12); border-color: var(--accent2); }
+  @keyframes pop { from { transform: translateY(-20px) scale(.9); opacity: 0; } }
+  .floater { position: fixed; pointer-events: none; font-weight: 900; color: var(--accent2); font-size: 22px; z-index: 60;
+    animation: float 0.9s ease-out forwards; }
+  @keyframes float { to { transform: translateY(-70px); opacity: 0; } }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+
+  input[type=number] { background: var(--panel2); color: var(--text); border: 0; border-radius: 12px; padding: 12px; font: inherit; width: 100%; }
+  label.set { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }
+  label.set input[type=number] { width: 90px; text-align: center; }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<main>
+  <header>
+    <div class="brand">Pushup<span>Quest</span></div>
+    <div class="chips">
+      <div class="chip fire" title="Current streak">🔥 <span id="streakChip">0</span></div>
+      <div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div>
+    </div>
+  </header>
+
+  <!-- TODAY -->
+  <section id="view-today">
+    <div class="card">
+      <div class="level-row">
+        <b>Lv <span id="lvl">1</span> · <span id="rank">Rookie</span></b>
+        <span class="muted small"><span id="xpIn">0</span> / <span id="xpNeed">100</span> XP</span>
+      </div>
+      <div class="bar"><i id="xpBar"></i></div>
+    </div>
+
+    <div class="card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff4f6d"/></linearGradient></defs>
+          <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"/>
+          <circle id="ring" class="ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+        </svg>
+        <div class="ring-center">
+          <div class="big" id="todayCount">0</div>
+          <div class="of">of <span id="goalLbl">20</span> today</div>
+        </div>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="quick">
+        <button class="btn" data-add="1">+1</button>
+        <button class="btn" data-add="5">+5</button>
+        <button class="btn" data-add="10">+10</button>
+        <button class="btn" id="customBtn">+?</button>
+      </div>
+      <button class="btn primary wide" id="tapBtn">👆 Rep Counter Mode</button>
+      <div style="text-align:center"><button class="linkbtn" id="undoBtn">Undo last set</button></div>
+    </div>
+
+    <div class="card">
+      <div class="quest" id="quest">
+        <div class="icon" id="questIcon">🎯</div>
+        <div>
+          <div class="muted small">DAILY SIDE QUEST · +<span id="questXp">15</span> XP</div>
+          <div class="qtitle" id="questTitle">…</div>
+          <div class="muted small" id="questDesc"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card muted small" id="motto" style="text-align:center;font-style:italic"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" class="hidden">
+    <div class="card">
+      <h3>Last 5 weeks</h3>
+      <div class="dow"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
+      <div class="heat" id="heat"></div>
+      <p class="muted small" style="margin:10px 0 0">🟩 goal hit · 🟧 partial · 🟦 saved by a freeze</p>
+    </div>
+    <div class="card stats">
+      <div class="stat"><span class="muted small">Total pushups</span><b id="sTotal">0</b></div>
+      <div class="stat"><span class="muted small">Best streak</span><b id="sBest">0</b></div>
+      <div class="stat"><span class="muted small">Days goal hit</span><b id="sDays">0</b></div>
+      <div class="stat"><span class="muted small">Best day</span><b id="sMax">0</b></div>
+      <div class="stat"><span class="muted small">Total XP</span><b id="sXp">0</b></div>
+      <div class="stat"><span class="muted small">Freezes used</span><b id="sFrz">0</b></div>
+    </div>
+    <div class="card">
+      <h3>Today's sets</h3>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <!-- BADGES -->
+  <section id="view-badges" class="hidden">
+    <div class="card">
+      <h3>Achievements <span class="muted small" id="badgeCount"></span></h3>
+      <p class="muted small">Each badge you unlock is worth bonus XP.</p>
+      <div class="badges" id="badges"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="hidden">
+    <div class="card">
+      <h3>Settings</h3>
+      <label class="set">Daily goal <input type="number" id="goalInput" min="1" max="500"></label>
+      <label class="set">Sound effects <input type="checkbox" id="soundInput"></label>
+      <label class="set">Vibration <input type="checkbox" id="vibeInput"></label>
+      <label class="set">Reminder notifications (while app is open) <input type="checkbox" id="notifInput"></label>
+      <p class="muted small">Changing the goal only affects today and future days.</p>
+    </div>
+    <div class="card">
+      <h3>How to play</h3>
+      <ul class="muted small" style="padding-left:18px">
+        <li><b>1 XP</b> per pushup. Hit your daily goal for <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
+        <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
+        <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
+        <li>In Rep Counter Mode, put your phone under your face and tap the button with your nose (or chest) at the bottom of each rep. You can also press Space.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Your data</h3>
+      <p class="muted small">Everything is stored on this device only.</p>
+      <div class="row">
+        <button class="btn" id="exportBtn" style="font-size:15px">Export</button>
+        <button class="btn" id="importBtn" style="font-size:15px">Import</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button class="btn wide" id="resetBtn" style="font-size:15px;color:var(--bad)">Reset everything</button>
+    </div>
+  </section>
+</main>
+
+<div id="tapOverlay" class="hidden">
+  <p class="muted">Tap the circle once per rep. Nose-taps count. 👃</p>
+  <button id="tapPad">0</button>
+  <p id="tapHint" class="muted small"></p>
+  <div class="row" style="width:min(78vw,340px)">
+    <button class="btn" id="tapCancel" style="font-size:15px">Cancel</button>
+    <button class="btn primary" id="tapSave" style="font-size:15px">Save set</button>
+  </div>
+</div>
+
+<nav>
+  <button data-view="today" class="active"><span>💪</span>Today</button>
+  <button data-view="progress"><span>📈</span>Progress</button>
+  <button data-view="badges"><span>🏆</span>Badges</button>
+  <button data-view="settings"><span>⚙️</span>Settings</button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'pushupQuest.v1';
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Dates ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const dkey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const todayKey = () => dkey(new Date());
+
+  // ---------- State ----------
+  // days: { 'YYYY-MM-DD': { g: goal, sets: [{ n, t }] } }
+  const defaults = () => ({ goal: 20, sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
+  let S;
+  try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = defaults(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+  const dayReps = (k) => (S.days[k]?.sets || []).reduce((a, s) => a + s.n, 0);
+  const dayGoal = (k) => S.days[k]?.g ?? S.goal;
+
+  // ---------- Daily side quests (deterministic per date) ----------
+  const QUESTS = [
+    { icon: '⚡', title: 'Lightning Round', desc: 'Do all your reps in a single set.', check: (d) => d.sets.some((s) => s.n >= d.g) },
+    { icon: '🌅', title: 'Early Riser', desc: 'Log your first set before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
+    { icon: '🧱', title: 'Brick by Brick', desc: 'Split it into at least 4 sets.', check: (d) => d.sets.length >= 4 },
+    { icon: '🚀', title: 'Overdrive', desc: 'Go 25% past your goal.', check: (d, r) => r >= Math.ceil(d.g * 1.25) },
+    { icon: '⏱️', title: 'Before Lunch', desc: 'Hit your goal before noon.', check: (d) => cumulativeHitBefore(d, 12) },
+    { icon: '🎯', title: 'Double Up', desc: 'Finish in exactly 2 sets.', check: (d, r) => d.sets.length === 2 && r >= d.g },
+    { icon: '🌙', title: 'Night Shift', desc: 'Log a set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
+    { icon: '💯', title: 'Halfway Hero', desc: 'Do half your goal in one set.', check: (d) => d.sets.some((s) => s.n >= Math.ceil(d.g / 2)) },
+  ];
+  function cumulativeHitBefore(d, hour) {
+    let sum = 0;
+    for (const s of [...d.sets].sort((a, b) => a.t - b.t)) {
+      if (new Date(s.t).getHours() >= hour) break;
+      sum += s.n;
+    }
+    return sum >= d.g;
+  }
+  const questFor = (k) => {
+    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return QUESTS[h % QUESTS.length];
+  };
+  const QUEST_XP = 15;
+  const questDone = (k) => { const d = S.days[k]; if (!d || !d.sets.length) return false; return !!questFor(k).check(d, dayReps(k)); };
+
+  // ---------- Derived game state (fully recomputed from history, so undo is always safe) ----------
+  function compute() {
+    const keys = Object.keys(S.days).filter((k) => S.days[k].sets.length).sort();
+    const today = todayKey();
+    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, daysHit: 0, maxDay: 0,
+                firstGoal: null, streakAt: {} };
+    if (!keys.length) return r;
+    let d = parseKey(keys[0]);
+    const end = parseKey(today);
+    while (d <= end) {
+      const k = dkey(d), reps = dayReps(k), goal = dayGoal(k), hit = reps >= goal;
+      r.total += reps; r.xp += reps; r.maxDay = Math.max(r.maxDay, reps);
+      if (questDone(k)) r.xp += QUEST_XP;
+      if (hit) {
+        r.streak++; r.daysHit++;
+        r.xp += 25 + 5 * Math.min(r.streak, 10);
+        if (r.streak % 7 === 0) r.freezes = Math.min(3, r.freezes + 1);
+      } else if (k !== today) {
+        if (r.streak > 0 && r.freezes > 0) { r.freezes--; r.used++; r.frozen.add(k); }
+        else r.streak = 0;
+      }
+      r.streakAt[k] = r.streak;
+      r.best = Math.max(r.best, r.streak);
+      d = addDays(d, 1);
+    }
+    // Badges add XP too
+    r.badges = BADGES.filter((b) => b.test(r));
+    r.xp += r.badges.reduce((a, b) => a + b.xp, 0);
+    return r;
+  }
+
+  const allSets = () => Object.values(S.days).flatMap((d) => d.sets);
+  const BADGES = [
+    { id: 'first', e: '🐣', n: 'First Rep', d: 'Log your first pushup', xp: 10, test: (r) => r.total >= 1 },
+    { id: 'goal1', e: '✅', n: 'Goal Getter', d: 'Hit your daily goal', xp: 20, test: (r) => r.daysHit >= 1 },
+    { id: 's3', e: '🔥', n: 'On Fire', d: '3-day streak', xp: 30, test: (r) => r.best >= 3 },
+    { id: 's7', e: '📅', n: 'Full Week', d: '7-day streak', xp: 75, test: (r) => r.best >= 7 },
+    { id: 's14', e: '⚔️', n: 'Fortnight', d: '14-day streak', xp: 150, test: (r) => r.best >= 14 },
+    { id: 's30', e: '🌕', n: 'Moon Cycle', d: '30-day streak', xp: 300, test: (r) => r.best >= 30 },
+    { id: 's100', e: '👑', n: 'Legend', d: '100-day streak', xp: 1000, test: (r) => r.best >= 100 },
+    { id: 't100', e: '💪', n: 'Century', d: '100 total pushups', xp: 25, test: (r) => r.total >= 100 },
+    { id: 't500', e: '🏋️', n: 'Iron Arms', d: '500 total pushups', xp: 75, test: (r) => r.total >= 500 },
+    { id: 't1k', e: '🦍', n: 'Gorilla', d: '1,000 total pushups', xp: 150, test: (r) => r.total >= 1000 },
+    { id: 't5k', e: '🗿', n: 'Unbreakable', d: '5,000 total pushups', xp: 500, test: (r) => r.total >= 5000 },
+    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Double your goal in a day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
+    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 in one day', xp: 100, test: (r) => r.maxDay >= 100 },
+    { id: 'set20', e: '⚡', n: 'One & Done', d: '20+ reps in a single set', xp: 30, test: () => allSets().some((s) => s.n >= 20) },
+    { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
+    { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
+    { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', xp: 20, test: (r) => r.used >= 1 },
+    { id: 'quest10', e: '🗺️', n: 'Adventurer', d: 'Complete 10 side quests', xp: 60, test: () => Object.keys(S.days).filter(questDone).length >= 10 },
+  ];
+
+  // ---------- Levels ----------
+  // XP needed to go from level L to L+1: 100 + 40*(L-1)
+  function levelInfo(xp) {
+    let L = 1, need = 100;
+    while (xp >= need) { xp -= need; L++; need = 100 + 40 * (L - 1); }
+    return { L, into: xp, need };
+  }
+  const RANKS = [[1, 'Rookie'], [3, 'Recruit'], [5, 'Grinder'], [8, 'Warrior'], [12, 'Gladiator'], [16, 'Titan'], [21, 'Spartan'], [27, 'Demigod'], [35, 'Pushup Deity']];
+  const rankFor = (L) => RANKS.filter(([l]) => L >= l).pop()[1];
+
+  // ---------- Effects ----------
+  let actx;
+  function beep(freq = 660, dur = 0.07, type = 'sine', vol = 0.15) {
+    if (!S.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = vol;
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch {}
+  }
+  const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.2), i * 110));
+  const vibrate = (p) => { if (S.vibe && navigator.vibrate) navigator.vibrate(p); };
+
+  function toast(msg, gold = false, ms = 2600) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (gold ? ' gold' : '');
+    el.textContent = msg;
+    const box = $('toasts'); box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), ms);
+  }
+  function floater(text, x, y) {
+    const el = document.createElement('div');
+    el.className = 'floater'; el.textContent = text;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+  }
+
+  function confetti() {
+    const c = $('confetti'), ctx = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    const colors = ['#ff7a2f', '#ffc23d', '#3ddc97', '#6cc8ff', '#ff4f6d', '#ffffff'];
+    const parts = Array.from({ length: 160 }, () => ({
+      x: c.width / 2, y: c.height * 0.4, vx: (Math.random() - 0.5) * 16, vy: Math.random() * -16 - 4,
+      s: Math.random() * 6 + 4, c: colors[(Math.random() * colors.length) | 0], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+    }));
+    let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (const p of parts) {
+        p.vy += 0.45; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+      }
+      if (++frame < 160) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  // ---------- Actions ----------
+  function addReps(n, evt) {
+    n = Math.round(n);
+    if (!(n > 0) || n > 1000) return;
+    const k = todayKey();
+    const before = compute();
+    const wasHit = dayReps(k) >= dayGoal(k);
+    const wasQuest = questDone(k);
+    S.days[k] = S.days[k] || { g: S.goal, sets: [] };
+    S.days[k].sets.push({ n, t: Date.now() });
+    save();
+    const after = compute();
+
+    beep(520 + Math.min(n, 20) * 20, 0.09, 'square', 0.08); vibrate(20);
+    const rect = evt?.target?.getBoundingClientRect?.();
+    floater(`+${after.xp - before.xp} XP`, rect ? rect.left + rect.width / 2 - 30 : innerWidth / 2 - 30, rect ? rect.top : innerHeight / 2);
+
+    const nowHit = dayReps(k) >= dayGoal(k);
+    if (!wasHit && nowHit) {
+      setTimeout(() => { confetti(); fanfare(); vibrate([60, 40, 60, 40, 120]); }, 150);
+      toast(`🎉 Daily goal crushed! ${after.streak}-day streak`, true, 3500);
+      if (after.freezes > before.freezes) setTimeout(() => toast('🧊 Earned a streak freeze!', true), 900);
+    }
+    if (!wasQuest && questDone(k)) setTimeout(() => toast(`🗺️ Side quest complete! +${QUEST_XP} XP`, true), 500);
+    render(after, true);
+  }
+
+  function undo() {
+    const k = todayKey(), d = S.days[k];
+    if (!d || !d.sets.length) { toast('Nothing to undo today'); return; }
+    const s = d.sets.pop(); save();
+    toast(`↩️ Removed a set of ${s.n}`);
+    render(compute(), false);
+  }
+
+  // ---------- Render ----------
+  const MOTTOS = [
+    'The floor is not going anywhere. Neither are you.',
+    "Twenty reps. Less time than making coffee.",
+    "You don't have to feel like it. You just have to start.",
+    'Small sets, every day, become big arms.',
+    'Streaks are built on the days you almost skipped.',
+    'Future you says thanks.',
+    'One more rep is always closer than you think.',
+    'Discipline is remembering what you want.',
+  ];
+
+  function render(r = compute(), celebrate = false) {
+    const k = todayKey(), reps = dayReps(k), goal = dayGoal(k), hit = reps >= goal;
+
+    // header
+    $('streakChip').textContent = r.streak;
+    $('freezeChip').textContent = r.freezes;
+
+    // level
+    const lv = levelInfo(r.xp);
+    $('lvl').textContent = lv.L; $('rank').textContent = rankFor(lv.L);
+    $('xpIn').textContent = lv.into; $('xpNeed').textContent = lv.need;
+    $('xpBar').style.width = (100 * lv.into / lv.need) + '%';
+    if (celebrate && lv.L > (S.lastLevel || 1)) {
+      setTimeout(() => { toast(`⬆️ LEVEL UP! Level ${lv.L} — ${rankFor(lv.L)}`, true, 4000); fanfare(); confetti(); }, 700);
+    }
+    S.lastLevel = lv.L;
+
+    // ring
+    $('todayCount').textContent = reps; $('goalLbl').textContent = goal;
+    const C = 326.73, frac = Math.min(1, reps / goal);
+    $('ring').style.strokeDashoffset = C * (1 - frac);
+    $('ring').classList.toggle('done', hit);
+
+    const left = goal - reps, hour = new Date().getHours();
+    let status;
+    if (hit) status = reps > goal ? `🏆 Goal smashed by ${reps - goal}! Bonus reps = bonus XP` : '🏆 Goal complete! See you tomorrow.';
+    else if (reps === 0) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else status = `${left} to go${left <= 5 ? ' — almost there!' : ''}`;
+    if (!hit && hour >= 20 && r.streak > 0) status = `⚠️ ${left} reps left to save your ${r.streak}-day streak!`;
+    $('status').textContent = status;
+
+    // quest
+    const q = questFor(k);
+    $('questIcon').textContent = q.icon; $('questTitle').textContent = q.title; $('questDesc').textContent = q.desc;
+    $('questXp').textContent = QUEST_XP;
+    $('quest').classList.toggle('done', questDone(k));
+
+    // motto
+    const dayNum = Math.floor(parseKey(k).getTime() / 864e5);
+    $('motto').textContent = '“' + MOTTOS[dayNum % MOTTOS.length] + '”';
+
+    // heatmap: 5 weeks ending this week, Monday-first
+    const t = parseKey(k), dow = (t.getDay() + 6) % 7;
+    const start = addDays(t, -dow - 28);
+    const heat = $('heat'); heat.innerHTML = '';
+    for (let i = 0; i < 35; i++) {
+      const d = addDays(start, i), dk = dkey(d), rr = dayReps(dk), g = dayGoal(dk);
+      const cell = document.createElement('div');
+      let cls = '';
+      if (d > t) cls = 'future';
+      else if (rr >= g) cls = 'l4';
+      else if (r.frozen.has(dk)) cls = 'frz';
+      else if (rr > 0) cls = rr / g >= 0.66 ? 'l3' : rr / g >= 0.33 ? 'l2' : 'l1';
+      if (dk === k) cls += ' today';
+      cell.className = cls;
+      cell.title = `${dk}: ${rr} reps`;
+      cell.textContent = d.getDate();
+      heat.appendChild(cell);
+    }
+
+    // stats
+    $('sTotal').textContent = r.total.toLocaleString(); $('sBest').textContent = r.best;
+    $('sDays').textContent = r.daysHit; $('sMax').textContent = r.maxDay;
+    $('sXp').textContent = r.xp.toLocaleString(); $('sFrz').textContent = r.used;
+
+    // today's log
+    const sets = S.days[k]?.sets || [];
+    $('log').innerHTML = sets.length
+      ? sets.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.n} reps</b></li>`).join('')
+      : '<li class="muted">No sets yet today.</li>';
+
+    // badges
+    const have = new Set((r.badges || []).map((b) => b.id));
+    $('badgeCount').textContent = `${have.size} / ${BADGES.length}`;
+    $('badges').innerHTML = BADGES.map((b) => `<div class="badge ${have.has(b.id) ? '' : 'locked'}">
+      <span class="e">${b.e}</span><span class="n">${b.n}</span><span class="d">${b.d} · ${b.xp} XP</span></div>`).join('');
+    const seen = new Set(S.seenBadges);
+    const fresh = (r.badges || []).filter((b) => !seen.has(b.id));
+    if (fresh.length) {
+      fresh.forEach((b, i) => setTimeout(() => toast(`${b.e} Badge unlocked: ${b.n}! +${b.xp} XP`, true, 3500), 1200 + i * 700));
+      S.seenBadges = [...seen, ...fresh.map((b) => b.id)];
+    }
+    save();
+  }
+
+  // ---------- Tap / rep counter mode ----------
+  let tapCount = 0, lastTap = 0;
+  const tapHints = ['Nice!', 'Keep going', 'Strong!', 'Breathe', 'Chest to the floor', "Don't stop now", 'Beast!'];
+  function openTap() { tapCount = 0; $('tapPad').textContent = '0'; $('tapHint').textContent = ''; $('tapOverlay').classList.remove('hidden'); }
+  function closeTap() { $('tapOverlay').classList.add('hidden'); }
+  function tapRep() {
+    const now = Date.now();
+    if (now - lastTap < 250) return; // debounce accidental double-taps
+    lastTap = now; tapCount++;
+    const pad = $('tapPad'); pad.textContent = tapCount;
+    pad.classList.add('pulse'); setTimeout(() => pad.classList.remove('pulse'), 80);
+    const goal = dayGoal(todayKey()), totalNow = dayReps(todayKey()) + tapCount;
+    if (totalNow === goal) { beep(988, 0.25, 'triangle', 0.25); vibrate([50, 30, 50]); $('tapHint').textContent = '🎯 That\'s your daily goal! Keep going or save.'; }
+    else { beep(440 + (tapCount % 8) * 60, 0.06); vibrate(15); if (tapCount % 5 === 0) $('tapHint').textContent = tapHints[(tapCount / 5) % tapHints.length | 0]; }
+  }
+  $('tapPad').addEventListener('pointerdown', (e) => { e.preventDefault(); tapRep(); });
+  $('tapBtn').onclick = openTap;
+  $('tapCancel').onclick = closeTap;
+  $('tapSave').onclick = (e) => { closeTap(); if (tapCount > 0) addReps(tapCount, e); };
+  document.addEventListener('keydown', (e) => {
+    if ($('tapOverlay').classList.contains('hidden')) return;
+    if (e.code === 'Space') { e.preventDefault(); tapRep(); }
+    if (e.code === 'Escape') closeTap();
+    if (e.code === 'Enter') $('tapSave').click();
+  });
+
+  // ---------- Wiring ----------
+  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', (e) => addReps(+b.dataset.add, e)));
+  $('customBtn').onclick = (e) => { const v = prompt('How many pushups in this set?', '20'); if (v) addReps(parseInt(v, 10), e); };
+  $('undoBtn').onclick = undo;
+
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('hidden', s.id !== 'view-' + b.dataset.view));
+    scrollTo(0, 0);
+  });
+
+  $('goalInput').value = S.goal; $('soundInput').checked = S.sound; $('vibeInput').checked = S.vibe; $('notifInput').checked = S.notif;
+  $('goalInput').onchange = () => {
+    const g = Math.max(1, Math.min(500, parseInt($('goalInput').value, 10) || 20));
+    S.goal = g; $('goalInput').value = g;
+    const k = todayKey(); if (S.days[k]) S.days[k].g = g;
+    save(); render(); toast(`Daily goal set to ${g}`);
+  };
+  $('soundInput').onchange = () => { S.sound = $('soundInput').checked; save(); };
+  $('vibeInput').onchange = () => { S.vibe = $('vibeInput').checked; save(); };
+  $('notifInput').onchange = async () => {
+    if ($('notifInput').checked && 'Notification' in window) {
+      const p = await Notification.requestPermission();
+      if (p !== 'granted') { $('notifInput').checked = false; toast('Notifications were blocked'); }
+    }
+    S.notif = $('notifInput').checked; save();
+  };
+
+  $('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pushup-quest-${todayKey()}.json`; a.click();
+  };
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = async () => {
+    try {
+      const data = JSON.parse(await $('importFile').files[0].text());
+      if (!data || typeof data.days !== 'object') throw new Error();
+      S = Object.assign(defaults(), data); save(); render(); toast('✅ Data imported');
+    } catch { toast('❌ That file could not be imported'); }
+  };
+  $('resetBtn').onclick = () => { if (confirm('Erase all your progress? This cannot be undone.')) { S = defaults(); save(); render(); toast('Progress reset'); } };
+
+  // Reminder: once per evening hour if goal not done (only while the app is open/backgrounded)
+  setInterval(() => {
+    const k = todayKey(), h = new Date().getHours();
+    if (!S.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (h < 17 || dayReps(k) >= dayGoal(k)) return;
+    const tag = `${k}-${h}`;
+    if (S.lastNotif === tag) return;
+    S.lastNotif = tag; save();
+    const r = compute();
+    new Notification('Pushup Quest 💪', { body: `${dayGoal(k) - dayReps(k)} pushups left today${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
+  }, 60 * 1000);
+
+  // Re-render when the date rolls over or the app comes back to the foreground
+  let shownDay = todayKey();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownDay = todayKey(); render(); } });
+  setInterval(() => { if (todayKey() !== shownDay) { shownDay = todayKey(); render(); } }, 30 * 1000);
+
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // test hook
+  window.__pq = { get state() { return S; }, compute, addReps, render };
+})();
+</script>
+</body>
+</html>
