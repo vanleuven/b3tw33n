@@ -58,6 +58,23 @@
 
   .done-btn { width: 100%; margin-top: 16px; padding: 22px 0; font-size: 22px; box-shadow: 0 10px 30px #ff7a2f44; }
   .btn.done-btn.after { background: var(--panel2); box-shadow: none; font-size: 17px; padding: 16px 0; }
+  .task-head { display: flex; align-items: center; gap: 12px; }
+  .ticon { font-size: 28px; }
+  .tname { font-weight: 800; font-size: 17px; }
+  .tcheck { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--panel2); color: transparent;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; transition: background .3s; }
+  .task.done .tcheck { background: var(--good); color: var(--bg); }
+  .task-foot { text-align: center; }
+  .neck-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--panel2); }
+  .neck-row:last-child { border-bottom: 0; }
+  .nname { flex: 1; min-width: 0; font-weight: 700; }
+  .nname small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .pill { flex: none; background: var(--panel2); border-radius: 999px; padding: 9px 0; width: 74px; font-weight: 700; font-size: 14px;
+    transition: background .2s, transform .08s; }
+  .pill:active { transform: scale(.94); }
+  .pill.on { background: var(--good); color: var(--bg); }
+  #neckList { margin-top: 6px; }
+  .rest { margin: 10px 0 0; }
   .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
   .btn { background: var(--panel2); border-radius: 14px; padding: 14px 0; font-weight: 800; font-size: 18px;
     transition: transform .08s, background .2s; }
@@ -171,13 +188,41 @@
         </svg>
         <div class="ring-center">
           <div class="big" id="todayCount">0</div>
-          <div class="of">of <span id="goalLbl">20</span> today</div>
+          <div class="of">of <span id="goalLbl">3</span> done today</div>
         </div>
       </div>
       <div class="status" id="status"></div>
+    </div>
 
+    <div class="card task" id="taskPush">
+      <div class="task-head">
+        <span class="ticon">💪</span>
+        <div><div class="tname">Pushups</div><div class="muted small" id="pushSub">20 · every day</div></div>
+        <span class="tcheck">✓</span>
+      </div>
       <button class="btn primary done-btn" id="doneBtn">✅ I did my 20</button>
-      <div style="text-align:center"><button class="linkbtn" id="undoBtn">Undo</button></div>
+      <div class="task-foot"><button class="linkbtn" id="undoBtn">Undo</button></div>
+    </div>
+
+    <div class="card task" id="taskSit">
+      <div class="task-head">
+        <span class="ticon">🍫</span>
+        <div><div class="tname">Sit-ups</div><div class="muted small" id="suSub">50 · every day</div></div>
+        <span class="tcheck">✓</span>
+      </div>
+      <button class="btn primary done-btn" id="suBtn">✅ I did my 50</button>
+      <div class="task-foot"><button class="linkbtn" id="suUndo">Undo</button></div>
+    </div>
+
+    <div class="card task" id="taskNeck">
+      <div class="task-head">
+        <span class="ticon">🦒</span>
+        <div><div class="tname">Neck routine</div><div class="muted small">2 sets × 10 reps · every other day</div></div>
+        <span class="tcheck">✓</span>
+      </div>
+      <div id="neckList"></div>
+      <p class="muted small rest" id="neckRest">Rest day for your neck. Next neck day is tomorrow.</p>
+      <div class="task-foot"><button class="linkbtn" id="neckMove">Move neck day to tomorrow</button></div>
     </div>
 
     <div class="card">
@@ -200,18 +245,20 @@
       <h3>Last 5 weeks</h3>
       <div class="dow"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
       <div class="heat" id="heat"></div>
-      <p class="muted small" style="margin:10px 0 0">🟩 goal hit · 🟧 partial · 🟦 saved by a freeze</p>
+      <p class="muted small" style="margin:10px 0 0">🟩 all done · 🟧 partly done · 🟦 saved by a freeze</p>
     </div>
     <div class="card stats">
       <div class="stat"><span class="muted small">Total pushups</span><b id="sTotal">0</b></div>
+      <div class="stat"><span class="muted small">Total sit-ups</span><b id="sSit">0</b></div>
+      <div class="stat"><span class="muted small">Neck routines</span><b id="sNeck">0</b></div>
       <div class="stat"><span class="muted small">Best streak</span><b id="sBest">0</b></div>
-      <div class="stat"><span class="muted small">Days goal hit</span><b id="sDays">0</b></div>
-      <div class="stat"><span class="muted small">Best day</span><b id="sMax">0</b></div>
+      <div class="stat"><span class="muted small">Perfect days</span><b id="sDays">0</b></div>
+      <div class="stat"><span class="muted small">Most pushups in a day</span><b id="sMax">0</b></div>
       <div class="stat"><span class="muted small">Total XP</span><b id="sXp">0</b></div>
       <div class="stat"><span class="muted small">Freezes used</span><b id="sFrz">0</b></div>
     </div>
     <div class="card">
-      <h3>Today's sets</h3>
+      <h3>Today's log</h3>
       <ul class="log" id="log"></ul>
     </div>
   </section>
@@ -229,7 +276,9 @@
   <section id="view-settings" class="hidden">
     <div class="card">
       <h3>Settings</h3>
-      <label class="set">Pushups per set (daily goal) <input type="number" id="goalInput" min="1" max="500"></label>
+      <label class="set">Pushups per day <input type="number" id="goalInput" min="1" max="500"></label>
+      <label class="set">Sit-ups per day (0 turns them off) <input type="number" id="suGoalInput" min="0" max="1000"></label>
+      <label class="set">Neck routine every other day <input type="checkbox" id="neckInput"></label>
       <label class="set">Sound effects <input type="checkbox" id="soundInput"></label>
       <label class="set">Vibration <input type="checkbox" id="vibeInput"></label>
       <label class="set">Reminder notifications (while app is open) <input type="checkbox" id="notifInput"></label>
@@ -238,7 +287,10 @@
     <div class="card">
       <h3>How to play</h3>
       <ul class="muted small" style="padding-left:18px">
-        <li>Tap <b>I did my 20</b> after your set. <b>1 XP</b> per pushup. Finishing your set gives for <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
+        <li><b>Every day:</b> tap <b>I did my 20</b> after your pushups and <b>I did my 50</b> after your sit-ups.</li>
+        <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
+        <li>A day counts toward your 🔥 streak when everything on that day's list is done.</li>
+        <li><b>XP:</b> 1 per pushup, 1 per 2 sit-ups, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
         <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
       </ul>
@@ -277,25 +329,63 @@
   const todayKey = () => dkey(new Date());
 
   // ---------- State ----------
-  // days: { 'YYYY-MM-DD': { g: goal, sets: [{ n, t }] } }
-  const defaults = () => ({ goal: 20, sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
+  // days: { 'YYYY-MM-DD': { g: pushup goal, sets: [{ n, t }], sg: sit-up goal, su: [{ n, t }], nd: neck day?, neck: { exerciseId: [t, t] } } }
+  const defaults = () => ({ goal: 20, suGoal: 50, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
   let S;
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = defaults(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const touch = () => { S.updatedAt = Date.now(); };
 
   const dayReps = (k) => (S.days[k]?.sets || []).reduce((a, s) => a + s.n, 0);
   const dayGoal = (k) => S.days[k]?.g ?? S.goal;
+  const suReps = (k) => (S.days[k]?.su || []).reduce((a, s) => a + s.n, 0);
+
+  // ---------- Routine ----------
+  const NECK = [
+    { id: 'nc', n: 'Neck curls', c: 'On your back, tuck your chin and lift your head' },
+    { id: 'rnc', n: 'Reverse neck curls', c: 'Face down, lift your head back' },
+    { id: 'ct', n: 'Chin tucks', c: 'Pull your chin straight back' },
+    { id: 'tp', n: 'Tongue presses', c: 'Press your tongue flat to the roof of your mouth' },
+  ];
+  const NECK_SETS = 2, NECK_REPS = 10, NECK_TOTAL = NECK.length * NECK_SETS;
+  const cap = (x) => x[0].toUpperCase() + x.slice(1);
+  const dayIndex = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const isNeckDay = (k) => !!S.neckOn && ((dayIndex(k) - dayIndex(S.neckAnchor || k)) % 2 + 2) % 2 === 0;
+  const neckSets = (k) => NECK.reduce((a, x) => a + Math.min(NECK_SETS, (S.days[k]?.neck?.[x.id] || []).length), 0);
+  // What a day asked for. Days logged before sit-ups and neck work existed only asked for pushups.
+  function planFor(k) {
+    const d = S.days[k];
+    if (d && 'nd' in d) return { su: d.sg || 0, neck: !!d.nd };
+    if (k >= todayKey()) return { su: S.suGoal || 0, neck: isNeckDay(k) };
+    return { su: 0, neck: false };
+  }
+  function ensureDay(k) {
+    const d = S.days[k] = S.days[k] || { g: S.goal, sets: [] };
+    d.su = d.su || []; d.neck = d.neck || {};
+    if (!('nd' in d)) { d.sg = S.suGoal || 0; d.nd = isNeckDay(k); }
+    return d;
+  }
+  function tasksFor(k) {
+    const p = planFor(k), reps = dayReps(k), g = dayGoal(k);
+    const t = [{ id: 'push', name: 'pushups', done: reps >= g, f: Math.min(1, reps / g) }];
+    if (p.su) t.push({ id: 'su', name: 'sit-ups', done: suReps(k) >= p.su, f: Math.min(1, suReps(k) / p.su) });
+    if (p.neck) t.push({ id: 'neck', name: 'neck routine', done: neckSets(k) >= NECK_TOTAL, f: neckSets(k) / NECK_TOTAL });
+    return t;
+  }
+  const dayComplete = (k) => tasksFor(k).every((t) => t.done);
+  const dayFrac = (k) => { const t = tasksFor(k); return t.reduce((a, x) => a + x.f, 0) / t.length; };
+  const dayActive = (k) => { const d = S.days[k]; return !!d && ((d.sets || []).length > 0 || (d.su || []).length > 0 || neckSets(k) > 0); };
 
   // ---------- Daily side quests (deterministic per date) ----------
   const QUESTS = [
-    { icon: '🌅', title: 'Early Riser', desc: 'Do your set before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
-    { icon: '⏱️', title: 'Before Lunch', desc: 'Do your set before noon.', check: (d) => cumulativeHitBefore(d, 12) },
-    { icon: '🥪', title: 'Lunch Break', desc: 'Do your set between noon and 2 PM.', check: (d) => d.sets.some((s) => { const h = new Date(s.t).getHours(); return h >= 12 && h < 14; }) },
-    { icon: '🌙', title: 'Night Shift', desc: 'Do a set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
-    { icon: '🚀', title: 'Double Down', desc: 'Do a bonus second set today.', check: (d) => d.sets.length >= 2 },
-    { icon: '🧱', title: 'Hat Trick', desc: 'Do three sets today.', check: (d) => d.sets.length >= 3 },
-    { icon: '🌗', title: 'Bookends', desc: 'One set before noon and one after 6 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 12) && d.sets.some((s) => new Date(s.t).getHours() >= 18) },
-    { icon: '⚡', title: 'First Thing', desc: 'Do your set before 8 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 8) },
+    { icon: '🌅', title: 'Early Riser', desc: 'Do your pushups before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
+    { icon: '⏱️', title: 'Before Lunch', desc: 'Finish your pushups before noon.', check: (d) => cumulativeHitBefore(d, 12) },
+    { icon: '🥪', title: 'Lunch Break', desc: 'Do your pushups between noon and 2 PM.', check: (d) => d.sets.some((s) => { const h = new Date(s.t).getHours(); return h >= 12 && h < 14; }) },
+    { icon: '🌙', title: 'Night Shift', desc: 'Do a pushup set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
+    { icon: '🚀', title: 'Double Down', desc: 'Do a bonus second pushup set.', check: (d) => d.sets.length >= 2 },
+    { icon: '🧱', title: 'Hat Trick', desc: 'Do three pushup sets today.', check: (d) => d.sets.length >= 3 },
+    { icon: '🌗', title: 'Bookends', desc: 'Pushups before noon and again after 6 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 12) && d.sets.some((s) => new Date(s.t).getHours() >= 18) },
+    { icon: '⚡', title: 'First Thing', desc: 'Do your pushups before 8 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 8) },
   ];
   function cumulativeHitBefore(d, hour) {
     let sum = 0;
@@ -314,16 +404,18 @@
 
   // ---------- Derived game state (fully recomputed from history, so undo is always safe) ----------
   function compute() {
-    const keys = Object.keys(S.days).filter((k) => S.days[k].sets.length).sort();
+    const keys = Object.keys(S.days).filter(dayActive).sort();
     const today = todayKey();
-    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, daysHit: 0, maxDay: 0,
-                firstGoal: null, streakAt: {} };
-    if (!keys.length) return r;
+    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, suTotal: 0, neckDays: 0,
+                daysHit: 0, maxDay: 0 };
+    if (!keys.length) { r.badges = []; return r; }
     let d = parseKey(keys[0]);
     const end = parseKey(today);
     while (d <= end) {
-      const k = dkey(d), reps = dayReps(k), goal = dayGoal(k), hit = reps >= goal;
-      r.total += reps; r.xp += reps; r.maxDay = Math.max(r.maxDay, reps);
+      const k = dkey(d), reps = dayReps(k), su = suReps(k), ns = neckSets(k), hit = dayComplete(k);
+      r.total += reps; r.suTotal += su; r.maxDay = Math.max(r.maxDay, reps);
+      if (ns >= NECK_TOTAL) r.neckDays++;
+      r.xp += reps + Math.round(su / 2) + 5 * ns;
       if (questDone(k)) r.xp += QUEST_XP;
       if (hit) {
         r.streak++; r.daysHit++;
@@ -333,7 +425,6 @@
         if (r.streak > 0 && r.freezes > 0) { r.freezes--; r.used++; r.frozen.add(k); }
         else r.streak = 0;
       }
-      r.streakAt[k] = r.streak;
       r.best = Math.max(r.best, r.streak);
       d = addDays(d, 1);
     }
@@ -343,10 +434,10 @@
     return r;
   }
 
-  const allSets = () => Object.values(S.days).flatMap((d) => d.sets);
+  const allSets = () => Object.values(S.days).flatMap((d) => [...(d.sets || []), ...(d.su || [])]);
   const BADGES = [
     { id: 'first', e: '🐣', n: 'First Rep', d: 'Log your first pushup', xp: 10, test: (r) => r.total >= 1 },
-    { id: 'goal1', e: '✅', n: 'Goal Getter', d: 'Hit your daily goal', xp: 20, test: (r) => r.daysHit >= 1 },
+    { id: 'goal1', e: '✅', n: 'Goal Getter', d: 'Finish a full day', xp: 20, test: (r) => r.daysHit >= 1 },
     { id: 's3', e: '🔥', n: 'On Fire', d: '3-day streak', xp: 30, test: (r) => r.best >= 3 },
     { id: 's7', e: '📅', n: 'Full Week', d: '7-day streak', xp: 75, test: (r) => r.best >= 7 },
     { id: 's14', e: '⚔️', n: 'Fortnight', d: '14-day streak', xp: 150, test: (r) => r.best >= 14 },
@@ -356,8 +447,14 @@
     { id: 't500', e: '🏋️', n: 'Iron Arms', d: '500 total pushups', xp: 75, test: (r) => r.total >= 500 },
     { id: 't1k', e: '🦍', n: 'Gorilla', d: '1,000 total pushups', xp: 150, test: (r) => r.total >= 1000 },
     { id: 't5k', e: '🗿', n: 'Unbreakable', d: '5,000 total pushups', xp: 500, test: (r) => r.total >= 5000 },
-    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Two sets in one day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
-    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 in one day (5 sets)', xp: 100, test: (r) => r.maxDay >= 100 },
+    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Two pushup sets in one day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
+    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 pushups in one day', xp: 100, test: (r) => r.maxDay >= 100 },
+    { id: 'su1', e: '🍫', n: 'Core Starter', d: 'Log your first sit-ups', xp: 10, test: (r) => r.suTotal >= 1 },
+    { id: 'su1k', e: '🪨', n: 'Rock Core', d: '1,000 total sit-ups', xp: 100, test: (r) => r.suTotal >= 1000 },
+    { id: 'su5k', e: '🛡️', n: 'Iron Core', d: '5,000 total sit-ups', xp: 300, test: (r) => r.suTotal >= 5000 },
+    { id: 'neck1', e: '🦒', n: 'Neck Day', d: 'Finish a full neck routine', xp: 20, test: (r) => r.neckDays >= 1 },
+    { id: 'neck10', e: '🐂', n: 'Bull Neck', d: '10 neck routines', xp: 100, test: (r) => r.neckDays >= 10 },
+    { id: 'neck50', e: '🦬', n: 'Pillar', d: '50 neck routines', xp: 300, test: (r) => r.neckDays >= 50 },
     { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
     { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
     { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', xp: 20, test: (r) => r.used >= 1 },
@@ -425,38 +522,55 @@
   }
 
   // ---------- Actions ----------
-  function addReps(n, evt) {
-    n = Math.round(n);
-    if (!(n > 0) || n > 1000) return;
-    const k = todayKey();
-    const before = compute();
-    const wasHit = dayReps(k) >= dayGoal(k);
-    const wasQuest = questDone(k);
-    S.days[k] = S.days[k] || { g: S.goal, sets: [] };
-    S.days[k].sets.push({ n, t: Date.now() });
-    save();
-    const after = compute();
+  // Runs one change to today's log, then celebrates whatever it unlocked.
+  function act(evt, change) {
+    const k = todayKey(), before = compute();
+    const wasComplete = dayComplete(k), wasQuest = questDone(k);
+    const wasDone = Object.fromEntries(tasksFor(k).map((t) => [t.id, t.done]));
+    change(ensureDay(k));
+    touch(); save();
+    const after = compute(), gained = after.xp - before.xp, nowComplete = dayComplete(k);
 
-    beep(520 + Math.min(n, 20) * 20, 0.09, 'square', 0.08); vibrate(20);
-    const rect = evt?.target?.getBoundingClientRect?.();
-    floater(`+${after.xp - before.xp} XP`, rect ? rect.left + rect.width / 2 - 30 : innerWidth / 2 - 30, rect ? rect.top : innerHeight / 2);
-
-    const nowHit = dayReps(k) >= dayGoal(k);
-    if (!wasHit && nowHit) {
+    beep(gained > 0 ? 720 : 360, 0.09, 'square', 0.08); vibrate(20);
+    if (gained > 0) {
+      const rect = evt?.target?.getBoundingClientRect?.();
+      floater(`+${gained} XP`, rect ? rect.left + rect.width / 2 - 30 : innerWidth / 2 - 30, rect ? rect.top : innerHeight / 2);
+    }
+    if (!wasComplete && nowComplete) {
       setTimeout(() => { confetti(); fanfare(); vibrate([60, 40, 60, 40, 120]); }, 150);
-      toast(`🎉 Daily goal crushed! ${after.streak}-day streak`, true, 3500);
+      toast(`🎉 All done today! ${after.streak}-day streak`, true, 3500);
       if (after.freezes > before.freezes) setTimeout(() => toast('🧊 Earned a streak freeze!', true), 900);
+    } else {
+      for (const t of tasksFor(k)) if (t.done && !wasDone[t.id]) { toast(`✅ ${cap(t.name)} done!`, true); fanfare(); }
     }
     if (!wasQuest && questDone(k)) setTimeout(() => toast(`🗺️ Side quest complete! +${QUEST_XP} XP`, true), 500);
     render(after, true);
   }
 
-  function undo() {
-    const k = todayKey(), d = S.days[k];
-    if (!d || !d.sets.length) { toast('Nothing to undo today'); return; }
-    const s = d.sets.pop(); save();
-    toast(`↩️ Removed a set of ${s.n}`);
+  const logSet = (kind, n, evt) => act(evt, (d) => { (kind === 'su' ? d.su : d.sets).push({ n, t: Date.now() }); });
+
+  function toggleNeck(id, i, evt) {
+    act(evt, (d) => {
+      const a = d.neck[id] = d.neck[id] || [];
+      if (i < a.length) a.splice(i, 1); else if (a.length < NECK_SETS) a.push(Date.now());
+    });
+  }
+
+  function undoSet(kind) {
+    const d = S.days[todayKey()], a = d && (kind === 'su' ? d.su : d.sets);
+    if (!a || !a.length) { toast('Nothing to undo today'); return; }
+    const s = a.pop(); touch(); save();
+    toast(`↩️ Removed ${s.n} ${kind === 'su' ? 'sit-ups' : 'pushups'}`);
     render(compute(), false);
+  }
+
+  function moveNeck() {
+    const k = todayKey(), wasNeck = planFor(k).neck;
+    S.neckOn = true; $('neckInput').checked = true;
+    S.neckAnchor = wasNeck ? dkey(addDays(parseKey(k), 1)) : k;
+    if (S.days[k] && 'nd' in S.days[k]) S.days[k].nd = !wasNeck;
+    touch(); save(); render();
+    toast(wasNeck ? 'Neck day moved to tomorrow' : 'Neck day moved to today');
   }
 
   // ---------- Render ----------
@@ -472,7 +586,8 @@
   ];
 
   function render(r = compute(), celebrate = false) {
-    const k = todayKey(), reps = dayReps(k), goal = dayGoal(k), hit = reps >= goal;
+    const k = todayKey(), plan = planFor(k), complete = dayComplete(k);
+    const reps = dayReps(k), goal = dayGoal(k), su = suReps(k), ns = neckSets(k);
 
     // header
     $('streakChip').textContent = r.streak;
@@ -488,23 +603,51 @@
     }
     S.lastLevel = lv.L;
 
-    // ring
-    $('todayCount').textContent = reps; $('goalLbl').textContent = goal;
-    const sets = (S.days[k]?.sets || []).length;
-    $('doneBtn').textContent = hit ? `💪 Bonus set of ${S.goal} (+XP)` : `✅ I did my ${S.goal}`;
-    $('doneBtn').classList.toggle('after', hit);
-    $('undoBtn').classList.toggle('hidden', !sets);
-    const C = 326.73, frac = Math.min(1, reps / goal);
-    $('ring').style.strokeDashoffset = C * (1 - frac);
-    $('ring').classList.toggle('done', hit);
+    // ring: how much of today's list is done
+    const tasks = tasksFor(k), doneCount = tasks.filter((t) => t.done).length;
+    $('todayCount').textContent = doneCount; $('goalLbl').textContent = tasks.length;
+    $('ring').style.strokeDashoffset = 326.73 * (1 - dayFrac(k));
+    $('ring').classList.toggle('done', complete);
 
-    const left = goal - reps, hour = new Date().getHours();
+    const left = tasks.filter((t) => !t.done).map((t) => t.name), hour = new Date().getHours();
     let status;
-    if (hit) status = reps > goal ? `🏆 ${sets} sets today. Beast mode!` : '🏆 Done for today. See you tomorrow!';
-    else if (reps === 0) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
-    else status = `${left} to go${left <= 5 ? ' — almost there!' : ''}`;
-    if (!hit && hour >= 20 && r.streak > 0) status = `⚠️ ${left} reps left to save your ${r.streak}-day streak!`;
+    if (complete) status = '🏆 All done today. See you tomorrow!';
+    else if (!reps && !su && !ns) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else status = `Still to do: ${left.join(', ')}`;
+    if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
     $('status').textContent = status;
+
+    // pushups
+    const pushDone = reps >= goal;
+    $('taskPush').classList.toggle('done', pushDone);
+    $('pushSub').textContent = `${goal} · every day`;
+    $('doneBtn').textContent = pushDone ? `💪 Bonus set of ${goal} (+XP)` : `✅ I did my ${goal}`;
+    $('doneBtn').classList.toggle('after', pushDone);
+    $('undoBtn').classList.toggle('hidden', !(S.days[k]?.sets || []).length);
+
+    // sit-ups
+    const suGoal = plan.su, suDone = !!suGoal && su >= suGoal;
+    $('taskSit').classList.toggle('hidden', !suGoal);
+    $('taskSit').classList.toggle('done', suDone);
+    $('suSub').textContent = `${suGoal} · every day`;
+    $('suBtn').textContent = suDone ? `🍫 Bonus ${suGoal} sit-ups (+XP)` : `✅ I did my ${suGoal}`;
+    $('suBtn').classList.toggle('after', suDone);
+    $('suUndo').classList.toggle('hidden', !(S.days[k]?.su || []).length);
+
+    // neck routine
+    const nk = S.days[k]?.neck || {};
+    $('taskNeck').classList.toggle('hidden', !S.neckOn && !plan.neck);
+    $('taskNeck').classList.toggle('done', plan.neck && ns >= NECK_TOTAL);
+    $('neckList').classList.toggle('hidden', !plan.neck);
+    $('neckRest').classList.toggle('hidden', plan.neck);
+    $('neckMove').textContent = plan.neck ? 'Move neck day to tomorrow' : 'Do the neck routine today instead';
+    $('neckMove').classList.toggle('hidden', plan.neck && ns > 0);
+    $('neckList').innerHTML = NECK.map((x) => {
+      const n = (nk[x.id] || []).length;
+      const pills = Array.from({ length: NECK_SETS }, (_, i) =>
+        `<button class="pill ${n > i ? 'on' : ''}" data-id="${x.id}" data-i="${i}" aria-pressed="${n > i}" aria-label="${x.n} set ${i + 1}">${n > i ? '✓ ' + NECK_REPS : 'Set ' + (i + 1)}</button>`).join('');
+      return `<div class="neck-row"><div class="nname">${x.n}<small>${x.c}</small></div>${pills}</div>`;
+    }).join('');
 
     // quest
     const q = questFor(k);
@@ -521,16 +664,16 @@
     const start = addDays(t, -dow - 28);
     const heat = $('heat'); heat.innerHTML = '';
     for (let i = 0; i < 35; i++) {
-      const d = addDays(start, i), dk = dkey(d), rr = dayReps(dk), g = dayGoal(dk);
+      const d = addDays(start, i), dk = dkey(d), fr = dayFrac(dk);
       const cell = document.createElement('div');
       let cls = '';
       if (d > t) cls = 'future';
-      else if (rr >= g) cls = 'l4';
+      else if (dayActive(dk) && dayComplete(dk)) cls = 'l4';
       else if (r.frozen.has(dk)) cls = 'frz';
-      else if (rr > 0) cls = rr / g >= 0.66 ? 'l3' : rr / g >= 0.33 ? 'l2' : 'l1';
+      else if (fr > 0) cls = fr >= 0.66 ? 'l3' : fr >= 0.33 ? 'l2' : 'l1';
       if (dk === k) cls += ' today';
       cell.className = cls;
-      cell.title = `${dk}: ${rr} reps`;
+      cell.title = `${dk}: ${dayReps(dk)} pushups, ${suReps(dk)} sit-ups, ${neckSets(dk)} neck sets`;
       cell.textContent = d.getDate();
       heat.appendChild(cell);
     }
@@ -538,13 +681,19 @@
     // stats
     $('sTotal').textContent = r.total.toLocaleString(); $('sBest').textContent = r.best;
     $('sDays').textContent = r.daysHit; $('sMax').textContent = r.maxDay;
+    $('sSit').textContent = r.suTotal.toLocaleString(); $('sNeck').textContent = r.neckDays;
     $('sXp').textContent = r.xp.toLocaleString(); $('sFrz').textContent = r.used;
 
     // today's log
-    const todaySets = S.days[k]?.sets || [];
-    $('log').innerHTML = todaySets.length
-      ? todaySets.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.n} reps</b></li>`).join('')
-      : '<li class="muted">No sets yet today.</li>';
+    const dd = S.days[k] || {};
+    const items = [
+      ...(dd.sets || []).map((s) => ({ t: s.t, txt: `💪 ${s.n} pushups` })),
+      ...(dd.su || []).map((s) => ({ t: s.t, txt: `🍫 ${s.n} sit-ups` })),
+      ...NECK.flatMap((x) => ((dd.neck || {})[x.id] || []).map((t) => ({ t, txt: `🦒 ${x.n} · ${NECK_REPS}` }))),
+    ].sort((a, b) => a.t - b.t);
+    $('log').innerHTML = items.length
+      ? items.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.txt}</b></li>`).join('')
+      : '<li class="muted">Nothing logged yet today.</li>';
 
     // badges
     const have = new Set((r.badges || []).map((b) => b.id));
@@ -561,8 +710,14 @@
   }
 
   // ---------- Wiring ----------
-  $('doneBtn').onclick = (e) => addReps(S.goal, e);
-  $('undoBtn').onclick = undo;
+  $('doneBtn').onclick = (e) => logSet('push', dayGoal(todayKey()), e);
+  $('undoBtn').onclick = () => undoSet('push');
+  $('suBtn').onclick = (e) => logSet('su', planFor(todayKey()).su, e);
+  $('suUndo').onclick = () => undoSet('su');
+  $('neckList').addEventListener('click', (e) => {
+    const b = e.target.closest('.pill'); if (b) toggleNeck(b.dataset.id, +b.dataset.i, e);
+  });
+  $('neckMove').onclick = moveNeck;
 
   document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
     document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
@@ -574,8 +729,20 @@
   $('goalInput').onchange = () => {
     const g = Math.max(1, Math.min(500, parseInt($('goalInput').value, 10) || 20));
     S.goal = g; $('goalInput').value = g;
-    const k = todayKey(); if (S.days[k]) S.days[k].g = g;
+    const k = todayKey(); if (S.days[k]) S.days[k].g = g; touch();
     save(); render(); toast(`Daily goal set to ${g}`);
+  };
+  $('suGoalInput').value = S.suGoal; $('neckInput').checked = S.neckOn;
+  $('suGoalInput').onchange = () => {
+    const v = Math.max(0, Math.min(1000, parseInt($('suGoalInput').value, 10) || 0));
+    S.suGoal = v; $('suGoalInput').value = v;
+    const d = S.days[todayKey()]; if (d && 'nd' in d) d.sg = v;
+    touch(); save(); render(); toast(v ? `Sit-ups set to ${v} a day` : 'Sit-ups turned off');
+  };
+  $('neckInput').onchange = () => {
+    S.neckOn = $('neckInput').checked;
+    const k = todayKey(), d = S.days[k]; if (d && 'nd' in d) d.nd = isNeckDay(k);
+    touch(); save(); render(); toast(S.neckOn ? 'Neck routine turned on' : 'Neck routine turned off');
   };
   $('soundInput').onchange = () => { S.sound = $('soundInput').checked; save(); };
   $('vibeInput').onchange = () => { S.vibe = $('vibeInput').checked; save(); };
@@ -605,12 +772,12 @@
   setInterval(() => {
     const k = todayKey(), h = new Date().getHours();
     if (!S.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
-    if (h < 17 || dayReps(k) >= dayGoal(k)) return;
+    if (h < 17 || dayComplete(k)) return;
     const tag = `${k}-${h}`;
     if (S.lastNotif === tag) return;
     S.lastNotif = tag; save();
     const r = compute();
-    new Notification('Pushup Quest 💪', { body: `${dayGoal(k) - dayReps(k)} pushups left today${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
+    new Notification('Pushup Quest 💪', { body: `Still to do: ${tasksFor(k).filter((t) => !t.done).map((t) => t.name).join(', ')}${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
   }, 60 * 1000);
 
   // Re-render when the date rolls over or the app comes back to the foreground
@@ -625,7 +792,7 @@
   }
 
   // test hook
-  window.__pq = { get state() { return S; }, compute, addReps, render };
+  window.__pq = { get state() { return S; }, compute, logSet, toggleNeck, render, planFor, tasksFor };
 })();
 </script>
 </body>
