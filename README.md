@@ -3,12 +3,12 @@ integrations
 
 ## Pushup Quest 💪
 
-`pushup-quest/` is a gamified tracker for a daily routine: 20 pushups and 50 sit-ups every day, plus a neck routine (2 sets of 10 neck curls, reverse neck curls, chin tucks and tongue presses) every other day. It's a small installable web app (PWA) with no build step.
+`pushup-quest/` is a gamified tracker for a daily routine: 20 pushups and 50 crunches every day, plus a neck routine (2 sets of 10 neck curls, reverse neck curls, chin tucks and tongue presses) every other day. It's a small installable web app (PWA) with no build step.
 Everything is stored in your browser's local storage.
 
 - **One tap per task**: tap "I did my 20" and "I did my 50", and tick off each neck set. Bonus sets earn extra XP.
 - **Streaks**: a day counts when everything on that day's list is done. "Move neck day" shifts the every-other-day schedule.
-- **XP & levels**: 1 XP per pushup, 1 per 2 sit-ups, 5 per neck set, +25 XP for finishing the day, plus a streak bonus of +5 XP per day (up to +50). You rank up from Rookie to Pushup Deity.
+- **XP & levels**: 1 XP per pushup, 1 per 2 crunches, 5 per neck set, +25 XP for finishing the day, plus a streak bonus of +5 XP per day (up to +50). You rank up from Rookie to Pushup Deity.
 - **Streaks & freezes**: every 7-day streak earns a 🧊 freeze (max 3), which saves your streak automatically if you miss a day.
 - **Daily side quests**: a rotating bonus challenge each day, like "do your set before 8 AM" or "do a bonus second set".
 - **23 badges**, a 5-week heatmap, stats, and confetti when you hit your goal.
