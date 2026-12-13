@@ -647,7 +647,6 @@
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const ARP = [88, 86, 83, 79, 76, 74, 71, 67, 64, 62, 60];        // Cmaj9 cascading down two and a half octaves
-  const BELLS = [76, 79, 81, 84, 86, 88, 91];
   const KEY_LO = 60, KEY_HI = 88;
   const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -770,9 +769,26 @@
     ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.28, when + 0.03); ng.gain.exponentialRampToValueAtTime(0.0001, when + 2);
     n.connect(bp).connect(ng).connect(cBus); n.start(when); n.stop(when + 2);
   }
+  // A held chord that slowly breathes through a sweeping filter, with a soft wind of filtered noise. No melody.
   function padChord(when) {
-    const a = actx, g = a.createGain();
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.1, when + 2.5); g.connect(cBus);
+    const a = actx, g = a.createGain(), lp = a.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.9;
+    const sweep = a.createOscillator(), sweepAmt = a.createGain();
+    sweep.frequency.value = 0.06; sweepAmt.gain.value = 650; sweep.connect(sweepAmt).connect(lp.frequency); sweep.start(when); cNodes.push(sweep);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.1, when + 2.5); g.connect(lp).connect(cBus);
+
+    const len = a.sampleRate * 4, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const wind = a.createBufferSource(), bp = a.createBiquadFilter(), wg = a.createGain();
+    wind.buffer = buf; wind.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 0.7;
+    const drift = a.createOscillator(), driftAmt = a.createGain();
+    drift.frequency.value = 0.09; driftAmt.gain.value = 700; drift.connect(driftAmt).connect(bp.frequency);
+    const swell = a.createOscillator(), swellAmt = a.createGain();
+    swell.frequency.value = 0.13; swellAmt.gain.value = 0.012; swell.connect(swellAmt).connect(wg.gain);
+    wg.gain.setValueAtTime(0.0001, when); wg.gain.exponentialRampToValueAtTime(0.02, when + 4);
+    wind.connect(bp).connect(wg).connect(cBus);
+    for (const n of [wind, drift, swell]) { n.start(when + 0.5); cNodes.push(n); }
+
     for (const m of [48, 55, 64, 71, 74, 79]) for (const cents of [-6, 6]) {
       const o = a.createOscillator(), og = a.createGain();
       o.type = 'sine'; o.frequency.value = midiHz(m); o.detune.value = cents; og.gain.value = m < 60 ? 0.5 : 0.22;
@@ -847,11 +863,6 @@
       $('cBreath').style.opacity = 0;
       later(() => { bi = (bi + 1) % 2; $('cBreath').textContent = breaths[bi]; $('cBreath').style.opacity = 1; }, 1400);
     }, 5000);
-    let rings = 0;
-    later(() => { bellTimer = setInterval(() => {
-      if (!cBus || ++rings > 14) return;
-      pianoNote(BELLS[(Math.random() * BELLS.length) | 0], actx.currentTime, 0.045);
-    }, 1100); }, 1800);
     later(() => { phase = 'done'; el.classList.add('can-close'); }, 2600);
   }
 
