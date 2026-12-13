@@ -65,6 +65,11 @@
     display: flex; align-items: center; justify-content: center; font-weight: 900; transition: background .3s; }
   .task.done .tcheck { background: var(--good); color: var(--bg); }
   .task-foot { text-align: center; }
+  .task.optional { border: 1px dashed #6cc8ff55; }
+  .opt-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #6cc8ff22; color: var(--ice);
+    font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
+  .btn.scoop { background: linear-gradient(135deg, #2b8fd6, #3ddc97); }
+  .btn.scoop:disabled { background: var(--panel2); cursor: default; opacity: .8; }
   .neck-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--panel2); }
   .neck-row:last-child { border-bottom: 0; }
   .nname { flex: 1; min-width: 0; font-weight: 700; }
@@ -286,6 +291,17 @@
       <div class="task-foot"><button class="linkbtn" id="neckMove">Move neck day to tomorrow</button></div>
     </div>
 
+    <div class="card task optional" id="taskScoop">
+      <div class="task-head">
+        <span class="ticon">🌊</span>
+        <div><div class="tname">Tai chi water scoops <span class="opt-tag">Optional</span></div>
+          <div class="muted small">Bonus +15 XP · skip anytime</div></div>
+        <span class="tcheck">✓</span>
+      </div>
+      <button class="btn done-btn scoop" id="scoopBtn">🌊 I did my water scoops</button>
+      <div class="task-foot"><button class="linkbtn" id="scoopUndo">Undo</button></div>
+    </div>
+
     <div class="card">
       <div class="quest" id="quest">
         <div class="icon" id="questIcon">🎯</div>
@@ -343,6 +359,7 @@
       <label class="set">Crunches per day (0 turns them off) <input type="number" id="suGoalInput" min="0" max="1000"></label>
       <label class="set">Deep squats per day (0 turns them off) <input type="number" id="sqGoalInput" min="0" max="1000"></label>
       <label class="set">Neck routine every other day <input type="checkbox" id="neckInput"></label>
+      <label class="set">Show optional tai chi water scoops <input type="checkbox" id="scoopInput"></label>
       <label class="set">Sound effects <input type="checkbox" id="soundInput"></label>
       <label class="set">Vibration <input type="checkbox" id="vibeInput"></label>
       <label class="set">Reminder notifications (while app is open) <input type="checkbox" id="notifInput"></label>
@@ -353,6 +370,7 @@
       <ul class="muted small" style="padding-left:18px">
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
         <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
+        <li><b>Optional:</b> log your tai chi water scoops for <b>+15 XP</b>. Skipping them never breaks your streak.</li>
         <li>A day counts toward your 🔥 streak when everything on that day's list is done.</li>
         <li><b>XP:</b> 1 per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
@@ -415,8 +433,8 @@
   const todayKey = () => dkey(new Date());
 
   // ---------- State ----------
-  // days: { 'YYYY-MM-DD': { g: pushup goal, sets: [{ n, t }], sg: crunch goal, su: [{ n, t }], qg: squat goal, sq: [{ n, t }], nd: neck day?, neck: { exerciseId: [t, t] } } }
-  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
+  // days: { 'YYYY-MM-DD': { g: pushup goal, sets: [{ n, t }], sg: crunch goal, su: [{ n, t }], qg: squat goal, sq: [{ n, t }], ws: [t] (optional water scoops), nd: neck day?, neck: { exerciseId: [t, t] } } }
+  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, scoopOn: true, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
   let S;
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = defaults(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -426,6 +444,8 @@
   const dayGoal = (k) => S.days[k]?.g ?? S.goal;
   const suReps = (k) => (S.days[k]?.su || []).reduce((a, s) => a + s.n, 0);
   const sqReps = (k) => (S.days[k]?.sq || []).reduce((a, s) => a + s.n, 0);
+  const scooped = (k) => (S.days[k]?.ws || []).length > 0;
+  const SCOOP_XP = 15;
 
   // ---------- Routine ----------
   const NECK = [
@@ -450,7 +470,7 @@
   }
   function ensureDay(k) {
     const d = S.days[k] = S.days[k] || { g: S.goal, sets: [] };
-    d.su = d.su || []; d.sq = d.sq || []; d.neck = d.neck || {};
+    d.su = d.su || []; d.sq = d.sq || []; d.ws = d.ws || []; d.neck = d.neck || {};
     if (!('nd' in d)) { d.sg = S.suGoal || 0; d.nd = isNeckDay(k); }
     if (!('qg' in d)) d.qg = S.sqGoal || 0;
     return d;
@@ -465,7 +485,7 @@
   }
   const dayComplete = (k) => tasksFor(k).every((t) => t.done);
   const dayFrac = (k) => { const t = tasksFor(k); return t.reduce((a, x) => a + x.f, 0) / t.length; };
-  const dayActive = (k) => { const d = S.days[k]; return !!d && ((d.sets || []).length > 0 || (d.su || []).length > 0 || (d.sq || []).length > 0 || neckSets(k) > 0); };
+  const dayActive = (k) => { const d = S.days[k]; return !!d && ((d.sets || []).length > 0 || (d.su || []).length > 0 || (d.sq || []).length > 0 || (d.ws || []).length > 0 || neckSets(k) > 0); };
 
   // ---------- Daily side quests (deterministic per date) ----------
   const QUESTS = [
@@ -497,7 +517,7 @@
   function compute() {
     const keys = Object.keys(S.days).filter(dayActive).sort();
     const today = todayKey();
-    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, suTotal: 0, sqTotal: 0, neckDays: 0,
+    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, suTotal: 0, sqTotal: 0, scoopDays: 0, neckDays: 0,
                 daysHit: 0, maxDay: 0 };
     if (!keys.length) { r.badges = []; return r; }
     let d = parseKey(keys[0]);
@@ -507,6 +527,7 @@
       r.total += reps; r.suTotal += su; r.sqTotal += sq; r.maxDay = Math.max(r.maxDay, reps);
       if (ns >= NECK_TOTAL) r.neckDays++;
       r.xp += reps + Math.round(su / 2) + sq + 5 * ns;
+      if (scooped(k)) { r.scoopDays++; r.xp += SCOOP_XP; }
       if (questDone(k)) r.xp += QUEST_XP;
       if (hit) {
         r.streak++; r.daysHit++;
@@ -546,6 +567,9 @@
     { id: 'sq1', e: '🦵', n: 'Low Rider', d: 'Log your first deep squats', xp: 10, test: (r) => r.sqTotal >= 1 },
     { id: 'sq1k', e: '🌳', n: 'Tree Trunks', d: '1,000 total deep squats', xp: 100, test: (r) => r.sqTotal >= 1000 },
     { id: 'sq5k', e: '🏛️', n: 'Pillars', d: '5,000 total deep squats', xp: 300, test: (r) => r.sqTotal >= 5000 },
+    { id: 'ws1', e: '🌊', n: 'Flowing Water', d: 'Your first water scoops', xp: 10, test: (r) => r.scoopDays >= 1 },
+    { id: 'ws10', e: '🐉', n: 'Dragon Flow', d: 'Water scoops on 10 days', xp: 60, test: (r) => r.scoopDays >= 10 },
+    { id: 'ws50', e: '☯️', n: 'Still Water', d: 'Water scoops on 50 days', xp: 250, test: (r) => r.scoopDays >= 50 },
     { id: 'neck1', e: '🦒', n: 'Neck Day', d: 'Finish a full neck routine', xp: 20, test: (r) => r.neckDays >= 1 },
     { id: 'neck10', e: '🐂', n: 'Bull Neck', d: '10 neck routines', xp: 100, test: (r) => r.neckDays >= 10 },
     { id: 'neck50', e: '🦬', n: 'Iron Neck', d: '50 neck routines', xp: 300, test: (r) => r.neckDays >= 50 },
@@ -775,6 +799,7 @@
       sp.textContent = `${icons[t.id]} ${t.id === 'push' ? dayGoal(k) + ' pushups' : t.id === 'su' ? planFor(k).su + ' crunches' : t.id === 'sq' ? planFor(k).sq + ' deep squats' : 'Neck routine'}`;
       row.appendChild(sp);
     }
+    if (scooped(k)) { const sp = document.createElement('span'); sp.textContent = '🌊 Water scoops'; row.appendChild(sp); }
     sum.appendChild(row);
     $('cBreath').textContent = 'Breathe in…'; $('cBreath').style.opacity = 1;
     vibrate([30, 50, 30]);
@@ -887,6 +912,17 @@
   const KIND = { push: ['sets', 'pushups'], su: ['su', 'crunches'], sq: ['sq', 'deep squats'] };
   const logSet = (kind, n, evt) => act(evt, (d) => { d[KIND[kind][0]].push({ n, t: Date.now() }); });
 
+  function logScoop(evt) {
+    if (scooped(todayKey())) return;
+    act(evt, (d) => { d.ws.push(Date.now()); });
+    toast('🌊 Water scoops done. Nice and smooth.', true);
+  }
+  function undoScoop() {
+    const d = S.days[todayKey()];
+    if (!d || !(d.ws || []).length) return;
+    d.ws = []; touch(); save(); toast('↩️ Removed water scoops'); render(compute(), false);
+  }
+
   function toggleNeck(id, i, evt) {
     act(evt, (d) => {
       const a = d.neck[id] = d.neck[id] || [];
@@ -982,6 +1018,14 @@
     $('sqBtn').classList.toggle('after', sqDone);
     $('sqUndo').classList.toggle('hidden', !(S.days[k]?.sq || []).length);
 
+    // optional water scoops
+    const ws = scooped(k);
+    $('taskScoop').classList.toggle('hidden', !S.scoopOn && !ws);
+    $('taskScoop').classList.toggle('done', ws);
+    $('scoopBtn').disabled = ws;
+    $('scoopBtn').textContent = ws ? '🌊 Water scoops done today' : '🌊 I did my water scoops';
+    $('scoopUndo').classList.toggle('hidden', !ws);
+
     // neck routine
     const nk = S.days[k]?.neck || {};
     $('taskNeck').classList.toggle('hidden', !S.neckOn && !plan.neck);
@@ -1021,7 +1065,7 @@
       else if (fr > 0) cls = fr >= 0.66 ? 'l3' : fr >= 0.33 ? 'l2' : 'l1';
       if (dk === k) cls += ' today';
       cell.className = cls;
-      cell.title = `${dk}: ${dayReps(dk)} pushups, ${suReps(dk)} crunches, ${sqReps(dk)} deep squats, ${neckSets(dk)} neck sets`;
+      cell.title = `${dk}: ${dayReps(dk)} pushups, ${suReps(dk)} crunches, ${sqReps(dk)} deep squats, ${neckSets(dk)} neck sets${scooped(dk) ? ', water scoops' : ''}`;
       cell.textContent = d.getDate();
       heat.appendChild(cell);
     }
@@ -1038,6 +1082,7 @@
       ...(dd.sets || []).map((s) => ({ t: s.t, txt: `💪 ${s.n} pushups` })),
       ...(dd.su || []).map((s) => ({ t: s.t, txt: `🍫 ${s.n} crunches` })),
       ...(dd.sq || []).map((s) => ({ t: s.t, txt: `🦵 ${s.n} deep squats` })),
+      ...(dd.ws || []).map((t) => ({ t, txt: '🌊 Tai chi water scoops' })),
       ...NECK.flatMap((x) => ((dd.neck || {})[x.id] || []).map((t) => ({ t, txt: `🦒 ${x.n} · ${NECK_REPS}` }))),
     ].sort((a, b) => a.t - b.t);
     $('log').innerHTML = items.length
@@ -1065,6 +1110,8 @@
   $('suUndo').onclick = () => undoSet('su');
   $('sqBtn').onclick = (e) => logSet('sq', planFor(todayKey()).sq, e);
   $('sqUndo').onclick = () => undoSet('sq');
+  $('scoopBtn').onclick = logScoop;
+  $('scoopUndo').onclick = undoScoop;
   $('neckList').addEventListener('click', (e) => {
     const b = e.target.closest('.pill'); if (b) toggleNeck(b.dataset.id, +b.dataset.i, e);
   });
@@ -1084,7 +1131,8 @@
     const k = todayKey(); if (S.days[k]) S.days[k].g = g; touch();
     save(); render(); toast(`Daily goal set to ${g}`);
   };
-  $('suGoalInput').value = S.suGoal; $('neckInput').checked = S.neckOn; $('sqGoalInput').value = S.sqGoal;
+  $('suGoalInput').value = S.suGoal; $('neckInput').checked = S.neckOn; $('sqGoalInput').value = S.sqGoal; $('scoopInput').checked = S.scoopOn;
+  $('scoopInput').onchange = () => { S.scoopOn = $('scoopInput').checked; touch(); save(); render(); };
   $('sqGoalInput').onchange = () => {
     const v = Math.max(0, Math.min(1000, parseInt($('sqGoalInput').value, 10) || 0));
     S.sqGoal = v; $('sqGoalInput').value = v;
