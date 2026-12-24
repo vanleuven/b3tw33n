@@ -288,7 +288,7 @@
   <header>
     <div class="brand">Fitly</div>
     <div class="chips">
-      <div class="chip fire" title="Current streak">🔥 <span id="streakChip">0</span></div>
+      <div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div>
       <div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div>
     </div>
   </header>
@@ -426,7 +426,7 @@
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
         <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
         <li><b>Optional:</b> log your tai chi water scoops for <b>+15 XP</b>. Skipping them never breaks your streak.</li>
-        <li>A day counts toward your 🔥 streak when everything on that day's list is done.</li>
+        <li>A day counts toward your 🌠 streak when everything on that day's list is done.</li>
         <li><b>XP:</b> 1 per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
         <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
@@ -976,7 +976,7 @@
     $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. Well done.` : 'Well done.';
     const icons = { push: '💪', su: '🍫', sq: '🦵', neck: '🦒' };
     const sum = $('cSum'); sum.innerHTML = '';
-    for (const line of [`🔥 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
+    for (const line of [`🌠 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
     const row = document.createElement('div'); row.className = 'c-tasks';
     for (const t of tasksFor(k)) {
       const sp = document.createElement('span');
@@ -1153,7 +1153,7 @@
     const left = tasks.filter((t) => !t.done).map((t) => t.name), hour = new Date().getHours();
     let status;
     if (complete) status = '🏆 All done today. See you tomorrow!';
-    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🌠 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
     else status = `Still to do: ${left.join(', ')}`;
     if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
     $('status').textContent = status;
