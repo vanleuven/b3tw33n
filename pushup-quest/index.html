@@ -106,11 +106,6 @@
   #tapPad.pulse { transform: scale(.93); }
   #tapOverlay p { margin: 0; text-align: center; max-width: 340px; }
 
-  /* Quest */
-  .quest { display: flex; gap: 12px; align-items: center; }
-  .quest .icon { font-size: 30px; }
-  .quest.done { opacity: .65; }
-  .quest.done .qtitle::after { content: " ✓"; color: var(--good); }
   .qtitle { font-weight: 700; }
 
   /* Heatmap */
@@ -359,17 +354,6 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="quest" id="quest">
-        <div class="icon" id="questIcon">🎯</div>
-        <div>
-          <div class="muted small">DAILY SIDE QUEST</div>
-          <div class="qtitle" id="questTitle">…</div>
-          <div class="muted small" id="questDesc"></div>
-        </div>
-      </div>
-    </div>
-
     <div class="card muted small" id="motto" style="text-align:center;font-style:italic"></div>
   </section>
 
@@ -439,7 +423,6 @@
         <li>A day counts toward your <svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg> streak when everything on that day's list is done.</li>
         <li><b>Streak goal:</b> set how many days in a row you're aiming for in Settings. Badges on the Badges page mark each streak milestone.</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
-        <li>The <b>daily side quest</b> is an optional extra challenge.</li>
       </ul>
     </div>
     <div class="card">
@@ -548,30 +531,6 @@
   const dayFrac = (k) => { const t = tasksFor(k); return t.reduce((a, x) => a + x.f, 0) / t.length; };
   const dayActive = (k) => { const d = S.days[k]; return !!d && ((d.sets || []).length > 0 || (d.su || []).length > 0 || (d.sq || []).length > 0 || (d.ws || []).length > 0 || neckSets(k) > 0); };
 
-  // ---------- Daily side quests (deterministic per date) ----------
-  const QUESTS = [
-    { icon: '🌅', title: 'Early Riser', desc: 'Do your pushups before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
-    { icon: '⏱️', title: 'Before Lunch', desc: 'Finish your pushups before noon.', check: (d) => cumulativeHitBefore(d, 12) },
-    { icon: '🥪', title: 'Lunch Break', desc: 'Do your pushups between noon and 2 PM.', check: (d) => d.sets.some((s) => { const h = new Date(s.t).getHours(); return h >= 12 && h < 14; }) },
-    { icon: '🌙', title: 'Night Shift', desc: 'Do a pushup set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
-    { icon: '🚀', title: 'Double Down', desc: 'Do a bonus second pushup set.', check: (d) => d.sets.length >= 2 },
-    { icon: '🧱', title: 'Hat Trick', desc: 'Do three pushup sets today.', check: (d) => d.sets.length >= 3 },
-    { icon: '🌗', title: 'Bookends', desc: 'Pushups before noon and again after 6 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 12) && d.sets.some((s) => new Date(s.t).getHours() >= 18) },
-    { icon: '⚡', title: 'First Thing', desc: 'Do your pushups before 8 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 8) },
-  ];
-  function cumulativeHitBefore(d, hour) {
-    let sum = 0;
-    for (const s of [...d.sets].sort((a, b) => a.t - b.t)) {
-      if (new Date(s.t).getHours() >= hour) break;
-      sum += s.n;
-    }
-    return sum >= d.g;
-  }
-  const questFor = (k) => {
-    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return QUESTS[h % QUESTS.length];
-  };
-  const questDone = (k) => { const d = S.days[k]; if (!d || !d.sets.length) return false; return !!questFor(k).check(d, dayReps(k)); };
 
   // ---------- Derived game state (fully recomputed from history, so undo is always safe) ----------
   function compute() {
@@ -634,7 +593,6 @@
     { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
     { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
     { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', test: (r) => r.used >= 1 },
-    { id: 'quest10', e: '🗺️', n: 'Adventurer', d: 'Complete 10 side quests', test: () => Object.keys(S.days).filter(questDone).length >= 10 },
   ];
 
   // Space names and the celestial body each badge is drawn as. Ids and unlock rules above stay the same.
@@ -644,7 +602,6 @@
     early:   { e: '🌅', n: 'Sunrise',       t: 'sun',       c: ['#fff7d6', '#ffc23d', '#ff7a1a'] },
     owl:     { e: '🌑', n: 'Dark Side',     t: 'moon',      c: ['#a49cc9', '#4a4470', '#141128'] },
     frz:     { e: '🧊', n: 'Ice Giant',     t: 'bands',     c: ['#e6fbff', '#6cc8ff', '#1f4fa8'] },
-    quest10: { e: '🔭', n: 'Explorer',      t: 'galaxy',    c: ['#ffffff', '#c7a6ff', '#8446CE'] },
     s3:      { e: '☄️', n: 'Ignition',      t: 'comet',     c: ['#ffffff', '#ff9ad1', '#8446CE'] },
     s7:      { e: '🌕', n: 'Moonshot',      t: 'moon',      c: ['#fffbe8', '#e3d9b8', '#7d7558'] },
     s14:     { e: '🔴', n: 'Red Planet',    t: 'planet',    c: ['#ffc9a8', '#e0592e', '#5e170a'] },
@@ -1054,7 +1011,7 @@
   // Runs one change to today's log, then celebrates whatever it unlocked.
   function act(evt, change) {
     const k = todayKey(), before = compute();
-    const wasComplete = dayComplete(k), wasQuest = questDone(k), neckBefore = neckSets(k);
+    const wasComplete = dayComplete(k), neckBefore = neckSets(k);
     const wasDone = Object.fromEntries(tasksFor(k).map((t) => [t.id, t.done]));
     change(ensureDay(k));
     touch(); save();
@@ -1070,7 +1027,6 @@
     } else {
       for (const t of tasksFor(k)) if (t.done && !wasDone[t.id]) { toast(`✅ ${cap(t.name)} done!`, true); fanfare(); }
     }
-    if (!wasQuest && questDone(k)) setTimeout(() => toast('🗺️ Side quest complete!', true), 500);
     render(after, true);
   }
 
@@ -1188,11 +1144,6 @@
         `<button class="pill ${n > i ? 'on' : ''}" data-id="${x.id}" data-i="${i}" aria-pressed="${n > i}" aria-label="${x.n} set ${i + 1} of ${NECK_REPS}">${n > i ? '✓' : i + 1}</button>`).join('');
       return `<div class="neck-cell" title="${x.c}"><span>${x.n}</span><div class="pills">${pills}</div></div>`;
     }).join('');
-
-    // quest
-    const q = questFor(k);
-    $('questIcon').textContent = q.icon; $('questTitle').textContent = q.title; $('questDesc').textContent = q.desc;
-    $('quest').classList.toggle('done', questDone(k));
 
     // motto
     const dayNum = Math.floor(parseKey(k).getTime() / 864e5);
