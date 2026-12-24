@@ -13,7 +13,7 @@ Everything is stored in your browser's local storage.
 - **Daily side quests**: a rotating bonus challenge each day, like "do your set before 8 AM" or "do a bonus second set".
 - **Day-complete celebration**: finishing everything opens a full-screen rainbow aurora with a soft ambient chord and a breathing prompt. Tap it and the sound glides up an octave and swells to a bright peak before settling. Vibration works on phones that support it, and you can replay it from the Today screen.
 - **Optional tai chi water scoops**: one tap logs them. Skipping them never breaks a streak.
-- **Streak voyage badges**: all or nothing. Streak milestones from 3 to 365 days (plus one for a freeze saving your streak), each drawn as a planet, moon, comet, galaxy or star that lights up when you reach it. Plus a 5-week calendar and stats.
+- **Light speed badges**: all or nothing. Streak milestones from 3 to 365 days (plus one for a freeze saving your streak), each drawn as a planet, moon, comet, galaxy or star that lights up when you reach it. Plus a 5-week calendar and stats.
 - **Look**: the Fitly logo in extra-bold Unbounded, purple and black, set in Plus Jakarta Sans.
 - Evening reminder notifications (while the app is open), sound and vibration, JSON export and import.
 
