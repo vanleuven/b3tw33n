@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#020202">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Pushup Quest</title>
+<title>Fitly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@900&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1324,7 +1324,7 @@
 
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pushup-quest-${todayKey()}.json`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fitly-${todayKey()}.json`; a.click();
   };
   $('importBtn').onclick = () => $('importFile').click();
   $('importFile').onchange = async () => {
@@ -1345,7 +1345,7 @@
     if (S.lastNotif === tag) return;
     S.lastNotif = tag; save();
     const r = compute();
-    new Notification('Pushup Quest 💪', { body: `Still to do: ${tasksFor(k).filter((t) => !t.done).map((t) => t.name).join(', ')}${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
+    new Notification('Fitly 💪', { body: `Still to do: ${tasksFor(k).filter((t) => !t.done).map((t) => t.name).join(', ')}${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
   }, 60 * 1000);
 
   // Re-render when the date rolls over or the app comes back to the foreground
