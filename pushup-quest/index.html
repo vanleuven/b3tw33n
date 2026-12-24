@@ -403,8 +403,8 @@
     <div class="sp-hero">
       <svg class="sp-accent" viewBox="0 0 64 64" aria-hidden="true"><polygon id="spStar" fill="#8446CE"/></svg>
       <span class="sp-pill">🎯 <span id="badgeCount">30 days to your goal</span></span>
-      <h2>Streak voyage</h2>
-      <p>All or nothing: every day you finish everything takes you further out. Miss one without a freeze and you're back at launch.</p>
+      <h2>Light speed</h2>
+      <p>All or nothing: every day you finish everything pushes you closer to the jump. Miss one without a freeze and you drop out of hyperspace, back to launch.</p>
       <div class="sp-stats two">
         <div class="sp-stat"><b id="spStreak">0</b><span>Day streak</span></div>
         <div class="sp-stat"><b id="spGoal">30</b><span>Goal (days)</span></div>
@@ -672,7 +672,7 @@
     ws50:    { e: '☯️', n: 'Calm Nebula',   t: 'nebula',    c: ['#9fe8ff', '#6cc8ff', '#c7a6ff'] },
   };
   BADGES.forEach((b) => Object.assign(b, SPACE[b.id] || {}));
-  // Only full-day streaks earn badges: keep the streak voyage, drop the rest.
+  // Only full-day streaks earn badges: keep the light speed milestones, drop the rest.
   const VOYAGE = ['s3', 's7', 's14', 's30', 's60', 's100', 's365', 'frz'];
   for (let i = BADGES.length - 1; i >= 0; i--) if (!VOYAGE.includes(BADGES[i].id)) BADGES.splice(i, 1);
   BADGES.sort((a, b) => VOYAGE.indexOf(a.id) - VOYAGE.indexOf(b.id));
