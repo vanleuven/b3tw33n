@@ -4,7 +4,7 @@
   "description": "A gamified tracker for doing 20 pushups a day.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0f1222",
-  "theme_color": "#0f1222",
+  "background_color": "#020202",
+  "theme_color": "#020202",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
