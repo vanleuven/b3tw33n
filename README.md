@@ -14,7 +14,7 @@ Everything is stored in your browser's local storage.
 - **Day-complete celebration**: finishing everything opens a full-screen rainbow aurora with a soft ambient chord and a breathing prompt. Tap it and the sound glides up an octave and swells to a bright peak before settling. Vibration works on phones that support it, and you can replay it from the Today screen.
 - **Optional tai chi water scoops**: one tap logs them for +15 XP. Skipping them never breaks a streak.
 - **29 badges as a galaxy map**: each badge is a planet, moon, comet, galaxy or black hole, grouped into systems by exercise and lit up when you earn it. Plus a 5-week calendar and stats.
-- **Look**: purple and black, set in Plus Jakarta Sans.
+- **Look**: the Fitly logo in extra-bold Unbounded, purple and black, set in Plus Jakarta Sans.
 - Evening reminder notifications (while the app is open), sound and vibration, JSON export and import.
 
 Run it locally:
