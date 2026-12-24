@@ -11,7 +11,7 @@ Everything is stored in your browser's local storage.
 - **XP & levels**: 1 XP per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set, +25 XP for finishing the day, plus a streak bonus of +5 XP per day (up to +50). You rank up from Rookie to Pushup Deity.
 - **Streaks & freezes**: every 7-day streak earns a 🧊 freeze (max 3), which saves your streak automatically if you miss a day.
 - **Daily side quests**: a rotating bonus challenge each day, like "do your set before 8 AM" or "do a bonus second set".
-- **Day-complete celebration**: finishing everything takes over the screen with a piano keyboard. Tap it to play a rainbow arpeggio down the keys that bursts into a full-screen aurora with a slowly breathing ambient chord, soft wind and a breathing prompt. Vibration works on phones that support it, and you can replay it from the Today screen.
+- **Day-complete celebration**: finishing everything takes over the screen with a piano keyboard. Tap it to play a rainbow arpeggio down the keys that opens a full-screen aurora with a soft ambient chord and a breathing prompt; tap it and the sound glides up an octave and swells to a bright peak before settling. Vibration works on phones that support it, and you can replay it from the Today screen.
 - **Optional tai chi water scoops**: one tap logs them for +15 XP. Skipping them never breaks a streak.
 - **29 badges**, a 5-week heatmap and stats.
 - Evening reminder notifications (while the app is open), sound and vibration, JSON export and import.

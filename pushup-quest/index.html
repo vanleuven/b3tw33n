@@ -158,54 +158,80 @@
   label.set input[type=number] { width: 90px; text-align: center; }
   input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
 
-  /* ---------- Day-complete celebration ---------- */
-  #celebrate { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(120% 80% at 50% 100%, #10224a 0%, #060b1d 55%, #02040c 100%); color: #fff; overflow: hidden;
-    padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-    animation: cIn .45s ease-out; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
-  @keyframes cIn { from { opacity: 0; transform: scale(1.04); } }
-  #celebrate.out { opacity: 0; transition: opacity .8s ease; }
+  /* ---------- Compact Today screen: slim header + grid of tappable tiles ---------- */
+  .top { display: flex; gap: 14px; align-items: center; padding: 14px; }
+  .mini-ring { position: relative; width: 100px; height: 100px; flex: none; }
+  .mini-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .mini-ring .big { font-size: 34px; }
+  .mini-ring .of { font-size: 12px; }
+  .top-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .top-info .level-row { margin: 0; }
+  .top-info .level-row b { font-size: 15px; }
+  .top-info .status { text-align: left; font-size: 14px; min-height: 0; margin: 0; line-height: 1.3; }
+  .top-info .linkbtn { align-self: flex-start; padding: 2px 0; font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  .tile { position: relative; background: var(--panel); border-radius: 16px; border: 2px solid transparent; transition: border-color .3s, background .3s; }
+  .tile.wide { grid-column: 1 / -1; padding: 12px; }
+  .tile-main { width: 100%; min-height: 92px; background: none; border-radius: 14px; padding: 12px 40px 12px 12px; text-align: left;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; transition: transform .08s; }
+  .tile-main:active { transform: scale(.96); }
+  .tile-main:disabled { cursor: default; }
+  .tile-main .ticon { grid-row: 1 / 3; font-size: 30px; }
+  .tile .tname { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .tsub { font-size: 13px; color: var(--muted); line-height: 1.25; }
+  .tile .tcheck { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; margin: 0; font-size: 13px; pointer-events: none; }
+  .tile.done { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--panel)); }
+  .tile.done .tsub { color: var(--good); }
+  .tile-undo { position: absolute; bottom: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; background: var(--panel2); color: var(--muted); font-size: 15px; }
+  .tile.optional { border: 2px dashed #6cc8ff55; }
+  .tile.optional.done { border: 2px solid var(--ice); background: color-mix(in srgb, var(--ice) 12%, var(--panel)); }
+  .tile.optional.done .tsub { color: var(--ice); }
+  .tile.optional.done .tcheck { background: var(--ice); }
+  .neck-head { display: flex; align-items: center; gap: 10px; padding-right: 30px; }
+  .neck-head .ticon { font-size: 26px; }
+  #neckList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .neck-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.2; }
+  .neck-cell .pills { display: flex; gap: 4px; }
+  .neck-cell .pill { flex: 1; width: auto; height: 40px; padding: 0; font-size: 14px; }
+  #neckRest { margin: 8px 0 0; }
+  .tile.wide .linkbtn { display: block; margin: 6px auto 0; padding: 6px; font-size: 13px; }
+  /* ---------- Day-complete celebration: aurora that rises on tap ---------- */
+  #celebrate { position: fixed; inset: 0; z-index: 200; overflow: hidden; color: #fff; cursor: pointer; outline: none;
+    background: radial-gradient(120% 80% at 50% 100%, #10224a 0%, #060b1d 55%, #02040c 100%);
+    animation: cIn 1.2s ease-out; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  @keyframes cIn { from { opacity: 0; } }
+  #celebrate.out { opacity: 0; transition: opacity .9s ease; }
   #celebrate canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #auroraCv { opacity: 0; transition: opacity 2.4s ease; filter: saturate(1.25); }
-  #celebrate.aurora #auroraCv { opacity: 1; }
-  .c-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 24%; pointer-events: none; opacity: 0; transition: opacity 2s ease .5s; }
-  #celebrate.aurora .c-hills { opacity: 1; }
-  .c-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; max-width: 520px;
-    text-align: center; transition: opacity .5s, transform .5s; }
-  #celebrate.aurora .c-stage { opacity: 0; transform: scale(.9); }
-  .c-kicker { letter-spacing: .22em; text-transform: uppercase; font-size: 12px; font-weight: 800; color: #ffc23d; }
-  .c-title { font-size: clamp(30px, 9vw, 44px); font-weight: 900; line-height: 1.05; text-wrap: balance; }
-  .c-hint { font-weight: 700; color: #c9cff0; animation: cHint 1.6s ease-in-out infinite; }
-  @keyframes cHint { 50% { opacity: .45; } }
-  .piano { position: relative; width: 100%; height: 150px; display: flex; animation: pianoGlow 2s ease-in-out infinite; }
-  @keyframes pianoGlow { 0%, 100% { filter: drop-shadow(0 14px 30px #000c); } 50% { filter: drop-shadow(0 0 22px #6cc8ff88); } }
-  .piano.playing { animation: none; filter: drop-shadow(0 0 30px #ffffff55); }
-  .wk { flex: 1; background: linear-gradient(#fdfdff, #dfe2ee); border: 1px solid #1b2040; border-radius: 0 0 6px 6px; margin: 0 -.5px;
-    transition: background .6s, box-shadow .6s, transform .12s; }
-  .bk { position: absolute; top: 0; height: 60%; background: linear-gradient(#2a2f45, #0b0d16); border-radius: 0 0 4px 4px; z-index: 2;
-    transition: background .6s, box-shadow .6s; }
-  .wk.lit, .bk.lit { background: linear-gradient(#fff, var(--kc) 35%); box-shadow: 0 0 26px 6px var(--kc); transform: translateY(3px);
-    transition: background .03s, box-shadow .03s, transform .03s; }
-  .c-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
-  .c-flash.go { animation: cFlash 1s ease-out; }
-  @keyframes cFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
-  #celebrate.shake { animation: cShake .5s cubic-bezier(.36,.07,.19,.97); }
-  @keyframes cShake { 15%, 55% { transform: translate(-7px, 3px); } 35%, 75% { transform: translate(7px, -3px); } }
-  .c-zen { position: absolute; z-index: 3; left: 0; right: 0; top: 16%; padding: 0 24px; text-align: center; opacity: 0;
-    transition: opacity 1.8s ease 1.2s; text-shadow: 0 2px 24px #000a; pointer-events: none; }
-  #celebrate.aurora .c-zen { opacity: 1; }
-  .c-zen h2 { font-size: clamp(34px, 10vw, 56px); font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
+  #auroraCv { filter: saturate(1.25); animation: cIn 2.6s ease-out; }
+  .c-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 24%; pointer-events: none; }
+  .c-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(80% 60% at 50% 42%, #ffffffcc, #9fe8ff55 40%, transparent 75%); }
+  .c-zen { position: absolute; z-index: 3; left: 0; right: 0; top: 15%; padding: 0 24px; text-align: center;
+    text-shadow: 0 2px 24px #000a; pointer-events: none; animation: cUp 1.8s ease-out .5s both; }
+  @keyframes cUp { from { opacity: 0; transform: translateY(14px); } }
+  .c-kicker { font-size: 13px; font-weight: 800; color: #ffc23d; margin-bottom: 8px; }
+  .c-zen h2 { font-size: clamp(34px, 10vw, 56px); font-weight: 900; margin: 0 0 6px; line-height: 1.05; text-wrap: balance; }
+  #celebrate.peak .c-zen h2 { animation: cPop 1.4s ease-out; }
+  @keyframes cPop { 30% { transform: scale(1.12); text-shadow: 0 0 40px #fff, 0 0 80px #9fe8ff; } }
   .c-breath { font-size: 19px; color: #eef1ff; min-height: 28px; transition: opacity 1.4s ease; }
   .c-sum { margin-top: 22px; display: inline-flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 15px;
     background: #070c2299; border: 1px solid #ffffff26; padding: 12px 18px; border-radius: 16px; }
   .c-tasks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-weight: 600; color: #dfe4ff; }
   .c-tasks span { white-space: nowrap; }
-  .c-cont { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); text-align: center;
-    color: #d6dbf5; font-weight: 700; opacity: 0; transition: opacity 1s; pointer-events: none; }
-  #celebrate.can-close .c-cont { opacity: 1; }
+  .c-cont { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); text-align: center;
+    color: #e2e6ff; font-weight: 700; font-size: 16px; opacity: 0; transition: opacity 1s; pointer-events: none; }
+  #celebrate.hint .c-cont { opacity: 1; animation: cHint 2.4s ease-in-out infinite; }
+  @keyframes cHint { 50% { opacity: .45; } }
+  .c-close { position: absolute; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+    width: 44px; height: 44px; border-radius: 50%; background: #ffffff14; color: #e8ecff; font-size: 24px; line-height: 1; }
+  .c-close:focus-visible { outline: 2px solid #ffc23d; outline-offset: 2px; }
+  .c-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+  .c-flash.go { animation: cFlash 1.6s ease-out; }
+  @keyframes cFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+  #celebrate.shake { animation: cShake .5s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes cShake { 15%, 55% { transform: translate(-6px, 3px); } 35%, 75% { transform: translate(6px, -3px); } }
   @media (prefers-reduced-motion: reduce) {
-    #celebrate.shake { animation: none; }
-    .piano, .c-hint { animation: none; }
+    #celebrate.shake, #celebrate.peak .c-zen h2, #celebrate.hint .c-cont { animation: none; }
   }
 </style>
 </head>
@@ -224,17 +250,9 @@
 
   <!-- TODAY -->
   <section id="view-today">
-    <div class="card">
-      <div class="level-row">
-        <b>Lv <span id="lvl">1</span> · <span id="rank">Rookie</span></b>
-        <span class="muted small"><span id="xpIn">0</span> / <span id="xpNeed">100</span> XP</span>
-      </div>
-      <div class="bar"><i id="xpBar"></i></div>
-    </div>
-
-    <div class="card">
-      <div class="ring-wrap">
-        <svg viewBox="0 0 120 120">
+    <div class="card top">
+      <div class="mini-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff4f6d"/></linearGradient></defs>
           <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"/>
@@ -243,63 +261,48 @@
         </svg>
         <div class="ring-center">
           <div class="big" id="todayCount">0</div>
-          <div class="of">of <span id="goalLbl">3</span> done today</div>
+          <div class="of">of <span id="goalLbl">4</span> done</div>
         </div>
       </div>
-      <div class="status" id="status"></div>
-      <div style="text-align:center"><button class="linkbtn hidden" id="replayBtn">✨ Replay today's celebration</button></div>
+      <div class="top-info">
+        <div class="level-row">
+          <b>Lv <span id="lvl">1</span> · <span id="rank">Rookie</span></b>
+          <span class="muted small"><span id="xpIn">0</span> / <span id="xpNeed">100</span> XP</span>
+        </div>
+        <div class="bar"><i id="xpBar"></i></div>
+        <div class="status" id="status"></div>
+        <button class="linkbtn hidden" id="replayBtn">✨ Replay celebration</button>
+      </div>
     </div>
 
-    <div class="card task" id="taskPush">
-      <div class="task-head">
-        <span class="ticon">💪</span>
-        <div><div class="tname">Pushups</div><div class="muted small" id="pushSub">20 · every day</div></div>
+    <div class="tiles">
+      <div class="tile task" id="taskPush">
+        <button class="tile-main" id="doneBtn"><span class="ticon">💪</span><span class="tname">Pushups</span><span class="tsub" id="pushSub">Tap when done · 20</span></button>
         <span class="tcheck">✓</span>
+        <button class="tile-undo" id="undoBtn" aria-label="Undo last pushup set">↩</button>
       </div>
-      <button class="btn primary done-btn" id="doneBtn">✅ I did my 20</button>
-      <div class="task-foot"><button class="linkbtn" id="undoBtn">Undo</button></div>
-    </div>
-
-    <div class="card task" id="taskSit">
-      <div class="task-head">
-        <span class="ticon">🍫</span>
-        <div><div class="tname">Crunches</div><div class="muted small" id="suSub">50 · every day</div></div>
+      <div class="tile task" id="taskSit">
+        <button class="tile-main" id="suBtn"><span class="ticon">🍫</span><span class="tname">Crunches</span><span class="tsub" id="suSub">Tap when done · 50</span></button>
         <span class="tcheck">✓</span>
+        <button class="tile-undo" id="suUndo" aria-label="Undo last crunches">↩</button>
       </div>
-      <button class="btn primary done-btn" id="suBtn">✅ I did my 50</button>
-      <div class="task-foot"><button class="linkbtn" id="suUndo">Undo</button></div>
-    </div>
-
-    <div class="card task" id="taskSquat">
-      <div class="task-head">
-        <span class="ticon">🦵</span>
-        <div><div class="tname">Deep squats</div><div class="muted small" id="sqSub">20 · every day</div></div>
+      <div class="tile task" id="taskSquat">
+        <button class="tile-main" id="sqBtn"><span class="ticon">🦵</span><span class="tname">Deep squats</span><span class="tsub" id="sqSub">Tap when done · 20</span></button>
         <span class="tcheck">✓</span>
+        <button class="tile-undo" id="sqUndo" aria-label="Undo last deep squats">↩</button>
       </div>
-      <button class="btn primary done-btn" id="sqBtn">✅ I did my 20</button>
-      <div class="task-foot"><button class="linkbtn" id="sqUndo">Undo</button></div>
-    </div>
-
-    <div class="card task" id="taskNeck">
-      <div class="task-head">
-        <span class="ticon">🦒</span>
-        <div><div class="tname">Neck routine</div><div class="muted small">2 sets × 10 reps · every other day</div></div>
+      <div class="tile task optional" id="taskScoop">
+        <button class="tile-main" id="scoopBtn"><span class="ticon">🌊</span><span class="tname">Water scoops</span><span class="tsub" id="scoopSub">Optional · +15 XP</span></button>
         <span class="tcheck">✓</span>
+        <button class="tile-undo" id="scoopUndo" aria-label="Undo water scoops">↩</button>
       </div>
-      <div id="neckList"></div>
-      <p class="muted small rest" id="neckRest">Rest day for your neck. Next neck day is tomorrow.</p>
-      <div class="task-foot"><button class="linkbtn" id="neckMove">Move neck day to tomorrow</button></div>
-    </div>
-
-    <div class="card task optional" id="taskScoop">
-      <div class="task-head">
-        <span class="ticon">🌊</span>
-        <div><div class="tname">Tai chi water scoops <span class="opt-tag">Optional</span></div>
-          <div class="muted small">Bonus +15 XP · skip anytime</div></div>
+      <div class="tile task wide" id="taskNeck">
+        <div class="neck-head"><span class="ticon">🦒</span><span class="tname">Neck routine</span><span class="tsub">2 sets × 10 · every other day</span></div>
         <span class="tcheck">✓</span>
+        <div id="neckList"></div>
+        <p class="muted small" id="neckRest">Rest day for your neck. Next neck day is tomorrow.</p>
+        <button class="linkbtn" id="neckMove">Move neck day to tomorrow</button>
       </div>
-      <button class="btn done-btn scoop" id="scoopBtn">🌊 I did my water scoops</button>
-      <div class="task-foot"><button class="linkbtn" id="scoopUndo">Undo</button></div>
     </div>
 
     <div class="card">
@@ -396,19 +399,16 @@
     <path d="M0 62 C50 38 95 50 140 40 C190 29 235 55 285 45 C330 36 365 48 400 40 L400 100 L0 100 Z" fill="#060a18"/>
     <path d="M0 82 C70 66 130 78 200 70 C265 63 330 80 400 72 L400 100 L0 100 Z" fill="#02040a"/>
   </svg>
+  <div class="c-glow" id="cGlow"></div>
   <canvas id="fxCv"></canvas>
-  <div class="c-stage">
-    <div class="c-kicker">Day complete</div>
-    <div class="c-title" id="cTitle">You did it all.</div>
-    <div class="piano" id="piano" aria-hidden="true"></div>
-    <div class="c-hint" id="cHint">Tap the keys ✨</div>
-  </div>
   <div class="c-zen">
-    <h2>Well done.</h2>
+    <div class="c-kicker">Day complete</div>
+    <h2 id="cTitle">Well done.</h2>
     <div class="c-breath" id="cBreath">Breathe in…</div>
     <div class="c-sum" id="cSum"></div>
   </div>
-  <div class="c-cont">Tap anywhere to continue</div>
+  <div class="c-cont" id="cHint">Tap to let it rise ✨</div>
+  <button class="c-close" id="cClose" aria-label="Close celebration">×</button>
   <div class="c-flash" id="cFlash"></div>
 </div>
 
@@ -641,28 +641,16 @@
     })();
   }
 
-  // ---------- Day-complete celebration: piano arpeggio into an aurora ----------
-  let celebrating = false, phase = 'idle', toastQueue = [], timers = [], bellTimer = 0, breathTimer = 0, raf = 0;
-  let cBus = null, cNodes = [], parts = [], stars = [], t0 = 0, auroraOn = false;
+  // ---------- Day-complete celebration: an aurora whose ambience rises when you tap ----------
+  let celebrating = false, phase = 'idle', toastQueue = [], timers = [], breathTimer = 0, raf = 0;
+  let cBus = null, cNodes = [], amb = null, parts = [], stars = [], auroraPhase = 0, lastFrame = 0;
+  let energy = 0, eFrom = 0, eTo = 0, eT0 = 0, eDur = 1, eEase = 'out';
+  const RISE = 6.5;                                                   // seconds from tap to peak
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const ARP = [88, 86, 83, 79, 76, 74, 71, 67, 64, 62, 60];        // Cmaj9 cascading down two and a half octaves
-  const KEY_LO = 60, KEY_HI = 88;
-  const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fx = { ctx: null, w: 0, h: 0 }, au = { ctx: null, w: 160, h: 120, sprites: [] };
-
-  function buildPiano() {
-    const el = $('piano'); el.innerHTML = '';
-    const whites = []; for (let m = KEY_LO; m <= KEY_HI; m++) if (!isBlack(m)) whites.push(m);
-    const w = 100 / whites.length;
-    for (const m of whites) { const k = document.createElement('div'); k.className = 'wk'; k.dataset.m = m; el.appendChild(k); }
-    for (let m = KEY_LO; m <= KEY_HI; m++) if (isBlack(m)) {
-      const k = document.createElement('div'), i = whites.indexOf(m - 1);
-      k.className = 'bk'; k.dataset.m = m; k.style.left = `${(i + 1) * w - w * 0.3}%`; k.style.width = `${w * 0.6}%`;
-      el.appendChild(k);
-    }
-  }
+  const setEnergy = (to, secs, ease) => { eFrom = energy; eTo = to; eT0 = performance.now(); eDur = secs * 1000; eEase = ease; };
 
   function sizeCanvases() {
     const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), cv = $('fxCv');
@@ -681,35 +669,39 @@
     }
   }
 
-  function drawAurora(t) {
-    const c = au.ctx, W = au.w, H = au.h;
+  // e (energy) runs 0 → 1 during the rise and spikes past 1 at the peak: taller, brighter, faster curtains.
+  function drawAurora(t, e) {
+    const c = au.ctx, W = au.w, H = au.h, tall = 1 + e * 0.6, bright = 1 + e;
     c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 4; i++) for (let x = 0; x < W; x++) {
-      const base = H * (0.30 + 0.085 * i) + H * 0.06 * Math.sin(x * 0.035 + t * 0.35 + i * 1.3) + H * 0.025 * Math.sin(x * 0.11 - t * 0.6 + i);
-      const h = H * (0.22 + 0.1 * Math.sin(x * 0.05 + t * 0.5 + i * 2));
+      const base = H * (0.30 + 0.085 * i - e * 0.04) + H * 0.06 * Math.sin(x * 0.035 + t * 0.35 + i * 1.3) + H * 0.025 * Math.sin(x * 0.11 - t * 0.6 + i);
+      const h = H * (0.22 + 0.1 * Math.sin(x * 0.05 + t * 0.5 + i * 2)) * tall;
       const hue = ((x / W) * 320 + t * 14 + i * 35) % 360;
-      c.globalAlpha = 0.22 + 0.45 * Math.pow(Math.sin(x * 0.06 - t * 0.9 + i * 0.8), 2);
+      c.globalAlpha = Math.min(1, (0.22 + 0.45 * Math.pow(Math.sin(x * 0.06 - t * 0.9 + i * 0.8), 2)) * bright);
       c.drawImage(au.sprites[Math.floor(hue / 10) % 36], x, base - h, 1.25, h * 1.12);
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
   function loop(now) {
-    const t = (now - t0) / 1000, c = fx.ctx;
+    const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000); lastFrame = now;
+    const k = Math.max(0, Math.min(1, (now - eT0) / eDur));
+    energy = eFrom + (eTo - eFrom) * (eEase === 'in' ? Math.pow(k, 2.2) : 1 - Math.pow(1 - k, 2));
+    auroraPhase += dt * (calm ? 0.35 : 1) * (1 + energy * 2.5);
+    drawAurora(auroraPhase, energy);
+    $('cGlow').style.opacity = Math.max(0, (energy - 0.25) * 0.5);
+    const c = fx.ctx;
     c.clearRect(0, 0, fx.w, fx.h);
-    if (auroraOn) {
-      drawAurora(calm ? t * 0.35 : t);
-      c.fillStyle = '#fff';
-      for (const s of stars) { c.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t * s.sp + s.ph)); c.beginPath(); c.arc(s.x * fx.w, s.y * fx.h, s.r, 0, 7); c.fill(); }
-    }
+    c.fillStyle = '#fff';
+    for (const s of stars) { c.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(auroraPhase * s.sp + s.ph)); c.beginPath(); c.arc(s.x * fx.w, s.y * fx.h, s.r, 0, 7); c.fill(); }
     c.globalCompositeOperation = 'lighter';
     parts = parts.filter((q) => q.life > 0);
     for (const q of parts) {
       q.life -= q.decay;
       c.globalAlpha = Math.max(0, q.life);
       if (q.ring) {
-        q.r += q.vr; q.vr *= 0.96;
-        c.strokeStyle = `hsl(${(q.r * 1.5) % 360},100%,75%)`; c.lineWidth = 4 * q.life;
+        q.r += q.vr; q.vr *= 0.965;
+        c.strokeStyle = `hsl(${(q.r * 1.5) % 360},100%,78%)`; c.lineWidth = 4 * q.life;
         c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.stroke();
       } else {
         q.vx *= q.drag; q.vy = q.vy * q.drag + q.g; q.x += q.vx; q.y += q.vy;
@@ -721,15 +713,15 @@
     raf = requestAnimationFrame(loop);
   }
 
-  function spark(x, y, hue, n, speed) {
+  function spark(x, y, n, speed) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = speed * (0.3 + Math.random());
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.4, drag: 0.965, g: 0.05, life: 1,
-        decay: 0.008 + Math.random() * 0.012, r: 1.5 + Math.random() * 2.5, l: 60 + Math.random() * 20, hue: hue ?? Math.random() * 360 });
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, drag: 0.968, g: 0.03, life: 1,
+        decay: 0.006 + Math.random() * 0.01, r: 1.5 + Math.random() * 2.5, l: 62 + Math.random() * 20, hue: Math.random() * 360 });
     }
   }
 
-  // ---- sound: a soft piano voice, a boom, a sustained pad and bells, all through a small echo for space ----
+  // ---- sound: one held chord with a soft wind, through a small echo for space; no melody ----
   function celebAudio() {
     if (!S.sound) return null;
     try {
@@ -743,69 +735,92 @@
       return out;
     } catch { return null; }
   }
-  function pianoNote(m, when, vel) {
-    if (!cBus) return;
-    const a = actx, f = midiHz(m), g = a.createGain(), lp = a.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(16000, f * 10), when); lp.frequency.exponentialRampToValueAtTime(f * 2.5, when + 1.4);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(vel, when + 0.008);
-    g.gain.exponentialRampToValueAtTime(vel * 0.3, when + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, when + 2.6);
-    for (const [mul, type, amp] of [[1, 'triangle', 1], [2, 'sine', 0.3], [3.01, 'sine', 0.1], [4.02, 'sine', 0.05]]) {
-      const o = a.createOscillator(), og = a.createGain();
-      o.type = type; o.frequency.value = f * mul; og.gain.value = amp;
-      o.connect(og).connect(lp); o.start(when); o.stop(when + 2.7);
-    }
-    lp.connect(g).connect(cBus);
-  }
-  function boom(when) {
-    const a = actx, o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(130, when); o.frequency.exponentialRampToValueAtTime(38, when + 0.7);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.7, when + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, when + 1.4);
-    o.connect(g).connect(cBus); o.start(when); o.stop(when + 1.5);
-    const len = a.sampleRate * 2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const n = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain();
-    n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.7;
-    bp.frequency.setValueAtTime(4000, when); bp.frequency.exponentialRampToValueAtTime(300, when + 1.8);
-    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.28, when + 0.03); ng.gain.exponentialRampToValueAtTime(0.0001, when + 2);
-    n.connect(bp).connect(ng).connect(cBus); n.start(when); n.stop(when + 2);
-  }
-  // A held chord that slowly breathes through a sweeping filter, with a soft wind of filtered noise. No melody.
-  function padChord(when) {
-    const a = actx, g = a.createGain(), lp = a.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.9;
-    const sweep = a.createOscillator(), sweepAmt = a.createGain();
-    sweep.frequency.value = 0.06; sweepAmt.gain.value = 650; sweep.connect(sweepAmt).connect(lp.frequency); sweep.start(when); cNodes.push(sweep);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.1, when + 2.5); g.connect(lp).connect(cBus);
 
+  function startAmbient() {
+    cBus = celebAudio(); amb = null;
+    if (!cBus) return;
+    const a = actx, t = a.currentTime;
+    const g = a.createGain(), lp = a.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.9;
+    const sweep = a.createOscillator(), sweepAmt = a.createGain();
+    sweep.frequency.value = 0.06; sweepAmt.gain.value = 400; sweep.connect(sweepAmt).connect(lp.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 3);
+    g.connect(lp).connect(cBus);
+    const voices = [];
+    for (const m of [48, 55, 64, 71, 74, 79]) for (const cents of [-6, 6]) {
+      const o = a.createOscillator(), og = a.createGain();
+      o.type = 'sine'; o.frequency.value = midiHz(m); o.detune.value = cents; og.gain.value = m < 60 ? 0.5 : 0.22;
+      o.connect(og).connect(g); voices.push(o);
+    }
+    // Higher voices stay silent until the rise brings them in.
+    const sg = a.createGain(); sg.gain.value = 0.0001; sg.connect(lp);
+    const shimmer = [];
+    for (const m of [76, 83, 86, 91]) { const o = a.createOscillator(); o.type = 'sine'; o.frequency.value = midiHz(m); o.detune.value = 4; o.connect(sg); shimmer.push(o); }
+    // Wind: looped noise through a drifting band-pass filter.
     const len = a.sampleRate * 4, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const wind = a.createBufferSource(), bp = a.createBiquadFilter(), wg = a.createGain();
     wind.buffer = buf; wind.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 0.7;
     const drift = a.createOscillator(), driftAmt = a.createGain();
-    drift.frequency.value = 0.09; driftAmt.gain.value = 700; drift.connect(driftAmt).connect(bp.frequency);
-    const swell = a.createOscillator(), swellAmt = a.createGain();
-    swell.frequency.value = 0.13; swellAmt.gain.value = 0.012; swell.connect(swellAmt).connect(wg.gain);
-    wg.gain.setValueAtTime(0.0001, when); wg.gain.exponentialRampToValueAtTime(0.02, when + 4);
+    drift.frequency.value = 0.09; driftAmt.gain.value = 600; drift.connect(driftAmt).connect(bp.frequency);
+    wg.gain.setValueAtTime(0.0001, t); wg.gain.exponentialRampToValueAtTime(0.015, t + 4);
     wind.connect(bp).connect(wg).connect(cBus);
-    for (const n of [wind, drift, swell]) { n.start(when + 0.5); cNodes.push(n); }
+    for (const n of [sweep, ...voices, ...shimmer, wind, drift]) { n.start(t); cNodes.push(n); }
+    amb = { g, lp, voices, shimmer, sg, bp, wg };
+  }
 
-    for (const m of [48, 55, 64, 71, 74, 79]) for (const cents of [-6, 6]) {
-      const o = a.createOscillator(), og = a.createGain();
-      o.type = 'sine'; o.frequency.value = midiHz(m); o.detune.value = cents; og.gain.value = m < 60 ? 0.5 : 0.22;
-      o.connect(og).connect(g); o.start(when); cNodes.push(o);
-    }
+  // Every voice glides up an octave while everything swells and opens up, then settles at the new pitch.
+  function riseAudio(dur) {
+    const a = actx, t = a.currentTime, end = t + dur;
+    const glide = (p, to, calmTo) => {
+      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(to, end);
+      if (calmTo) p.exponentialRampToValueAtTime(calmTo, end + 8);
+    };
+    for (const o of [...amb.voices, ...amb.shimmer]) glide(o.frequency, o.frequency.value * 2);
+    glide(amb.g.gain, 0.26, 0.09);
+    glide(amb.sg.gain, 0.09, 0.03);
+    glide(amb.lp.frequency, 7000, 2000);
+    glide(amb.bp.frequency, 6500, 1600);
+    glide(amb.wg.gain, 0.07, 0.018);
+    bloom(end);
+  }
+
+  // The landing: a deep swell and a rush of air.
+  function bloom(when) {
+    const a = actx, o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(110, when); o.frequency.exponentialRampToValueAtTime(42, when + 1.2);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.5, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
+    o.connect(g).connect(cBus); o.start(when); o.stop(when + 2.3);
+    const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const n = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain();
+    n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.6;
+    bp.frequency.setValueAtTime(5000, when); bp.frequency.exponentialRampToValueAtTime(350, when + 2.8);
+    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.22, when + 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, when + 3);
+    n.connect(bp).connect(ng).connect(cBus); n.start(when); n.stop(when + 3);
   }
 
   // ---- the sequence ----
+  const BREATHS = ['Breathe in…', 'Breathe out…'];
+  function setBreath(text) {
+    const b = $('cBreath'); b.style.opacity = 0;
+    later(() => { b.textContent = text; b.style.opacity = 1; }, 700);
+  }
+  function startBreath(from) {
+    clearInterval(breathTimer);
+    let i = from;
+    breathTimer = setInterval(() => { i = (i + 1) % 2; setBreath(BREATHS[i]); }, 5000);
+  }
+
   function celebrate(r) {
     if (celebrating) return;
-    celebrating = true; phase = 'ready';
+    celebrating = true; phase = 'zen';
     const el = $('celebrate'); el.className = '';
-    buildPiano(); sizeCanvases(); parts = []; auroraOn = false;
+    sizeCanvases(); makeSprites(); parts = []; auroraPhase = 0; lastFrame = 0;
+    energy = 0; setEnergy(0, 1, 'out');
     stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.4 + Math.random() * 1.1, sp: 0.4 + Math.random() * 1.6, ph: Math.random() * 6 }));
-    $('cHint').style.visibility = '';
     const k = todayKey(), lv = levelInfo(r.xp);
-    $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. You did it all.` : 'You did it all.';
+    $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. Well done.` : 'Well done.';
     const icons = { push: '💪', su: '🍫', sq: '🦵', neck: '🦒' };
     const sum = $('cSum'); sum.innerHTML = '';
     for (const line of [`🔥 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
@@ -817,81 +832,68 @@
     }
     if (scooped(k)) { const sp = document.createElement('span'); sp.textContent = '🌊 Water scoops'; row.appendChild(sp); }
     sum.appendChild(row);
-    $('cBreath').textContent = 'Breathe in…'; $('cBreath').style.opacity = 1;
+    $('cBreath').textContent = BREATHS[0]; $('cBreath').style.opacity = 1; startBreath(0);
+    $('cHint').textContent = 'Tap to let it rise ✨';
+    later(() => { if (phase === 'zen') el.classList.add('hint'); }, 1800);
+    startAmbient();
     vibrate([30, 50, 30]);
-    t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     try { el.focus({ preventScroll: true }); } catch {}
   }
 
-  function playArpeggio() {
-    if (phase !== 'ready') return;
-    phase = 'playing';
-    $('piano').classList.add('playing'); $('cHint').style.visibility = 'hidden';
-    cBus = celebAudio();
-    const start = cBus ? actx.currentTime + 0.05 : 0, step = 0.085;
-    ARP.forEach((m, i) => {
-      if (cBus) pianoNote(m, start + i * step, 0.15 + i * 0.012);
-      later(() => lightKey(m, i), i * step * 1000 + 40);
-    });
-    const end = ARP.length * step + 0.12;
-    if (cBus) { pianoNote(48, start + end, 0.3); pianoNote(36, start + end, 0.3); boom(start + end); padChord(start + end + 0.1); }
-    later(explode, end * 1000 + 40);
+  function rise() {
+    if (phase !== 'zen') return;
+    phase = 'rising';
+    const el = $('celebrate'); el.classList.remove('hint');
+    clearInterval(breathTimer); setBreath('Let it rise…');
+    setEnergy(1, RISE, 'in');
+    if (amb) riseAudio(RISE);
+    // Haptic pulses that come faster and faster toward the peak.
+    for (let at = 0, gap = 700; at < RISE * 1000 - 150; at += gap, gap = Math.max(110, gap * 0.82)) later(() => vibrate(12), at);
+    later(peak, RISE * 1000);
   }
 
-  function lightKey(m, i) {
-    const key = $('piano').querySelector(`[data-m="${m}"]`); if (!key) return;
-    const hue = 330 - (i / (ARP.length - 1)) * 300;
-    key.style.setProperty('--kc', `hsl(${hue},100%,62%)`); key.classList.add('lit');
-    vibrate(14);
-    const b = key.getBoundingClientRect();
-    spark(b.left + b.width / 2, b.top + 10, hue, calm ? 3 : 10, 3.5);
-  }
-
-  function explode() {
-    const el = $('celebrate'), b = $('piano').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-    phase = 'aurora';
-    vibrate([90, 40, 140, 40, 260]);
+  function peak() {
+    const el = $('celebrate');
+    phase = 'peak'; el.classList.add('peak');
+    vibrate([120, 50, 160, 50, 320]);
     $('cFlash').classList.remove('go'); void $('cFlash').offsetWidth; $('cFlash').classList.add('go');
     if (!calm) { el.classList.add('shake'); later(() => el.classList.remove('shake'), 520); }
-    spark(x, y, null, calm ? 60 : 260, 9);
-    parts.push({ ring: true, x, y, r: 10, vr: 16, life: 1, decay: 0.018 });
-    parts.push({ ring: true, x, y, r: 4, vr: 10, life: 1, decay: 0.014 });
-    makeSprites(); auroraOn = true; el.classList.add('aurora');
-    const breaths = ['Breathe in…', 'Breathe out…'];
-    let bi = 0;
-    breathTimer = setInterval(() => {
-      $('cBreath').style.opacity = 0;
-      later(() => { bi = (bi + 1) % 2; $('cBreath').textContent = breaths[bi]; $('cBreath').style.opacity = 1; }, 1400);
-    }, 5000);
-    later(() => { phase = 'done'; el.classList.add('can-close'); }, 2600);
+    const x = fx.w / 2, y = fx.h * 0.42;
+    spark(x, y, calm ? 60 : 280, 9);
+    parts.push({ ring: true, x, y, r: 10, vr: 18, life: 1, decay: 0.014 }, { ring: true, x, y, r: 4, vr: 11, life: 1, decay: 0.011 });
+    energy = 1.5; setEnergy(0.35, 8, 'out');
+    setBreath('Breathe out…'); later(() => startBreath(1), 4000);
+    later(() => { phase = 'done'; $('cHint').textContent = 'Tap anywhere to continue'; el.classList.add('hint'); }, 2600);
   }
 
   function closeCelebration() {
     if (!celebrating || phase === 'closing') return;
     phase = 'closing';
     const el = $('celebrate'); el.classList.add('out');
-    timers.forEach(clearTimeout); timers = []; clearInterval(bellTimer); clearInterval(breathTimer);
+    timers.forEach(clearTimeout); timers = []; clearInterval(breathTimer);
     if (cBus && actx) {
       const bus = cBus, nodes = cNodes, now = actx.currentTime;
       bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(bus.gain.value, now); bus.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
       setTimeout(() => { for (const n of nodes) { try { n.stop(); } catch {} } try { bus.disconnect(); } catch {} }, 1400);
     }
-    cBus = null; cNodes = [];
+    cBus = null; cNodes = []; amb = null;
     setTimeout(() => {
-      el.className = 'hidden'; cancelAnimationFrame(raf); auroraOn = false; parts = []; celebrating = false; phase = 'idle';
+      el.className = 'hidden'; cancelAnimationFrame(raf); parts = []; celebrating = false; phase = 'idle';
       const q = toastQueue; toastQueue = [];
       q.forEach((args, i) => setTimeout(() => toast(...args), 300 + i * 700));
-    }, 850);
+    }, 900);
   }
 
   $('celebrate').addEventListener('click', () => {
-    if (phase === 'ready') playArpeggio();
+    if (phase === 'zen') rise();
     else if (phase === 'done') closeCelebration();
   });
+  $('cClose').addEventListener('click', (e) => { e.stopPropagation(); closeCelebration(); });
   document.addEventListener('keydown', (e) => {
     if (!celebrating) return;
     if (e.key === 'Escape') { e.preventDefault(); closeCelebration(); }
-    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('celebrate').click(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && e.target.id !== 'cClose') { e.preventDefault(); $('celebrate').click(); }
   });
   addEventListener('resize', () => { if (celebrating) sizeCanvases(); });
 
@@ -1003,38 +1005,25 @@
     if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
     $('status').textContent = status;
 
-    // pushups
-    const pushDone = reps >= goal;
-    $('taskPush').classList.toggle('done', pushDone);
-    $('pushSub').textContent = `${goal} · every day`;
-    $('doneBtn').textContent = pushDone ? `💪 Bonus set of ${goal} (+XP)` : `✅ I did my ${goal}`;
-    $('doneBtn').classList.toggle('after', pushDone);
-    $('undoBtn').classList.toggle('hidden', !(S.days[k]?.sets || []).length);
-
-    // crunches
-    const suGoal = plan.su, suDone = !!suGoal && su >= suGoal;
-    $('taskSit').classList.toggle('hidden', !suGoal);
-    $('taskSit').classList.toggle('done', suDone);
-    $('suSub').textContent = `${suGoal} · every day`;
-    $('suBtn').textContent = suDone ? `🍫 Bonus ${suGoal} crunches (+XP)` : `✅ I did my ${suGoal}`;
-    $('suBtn').classList.toggle('after', suDone);
-    $('suUndo').classList.toggle('hidden', !(S.days[k]?.su || []).length);
-
-    // deep squats
-    const sq = sqReps(k), sqGoal = plan.sq, sqDone = !!sqGoal && sq >= sqGoal;
-    $('taskSquat').classList.toggle('hidden', !sqGoal);
-    $('taskSquat').classList.toggle('done', sqDone);
-    $('sqSub').textContent = `${sqGoal} · every day`;
-    $('sqBtn').textContent = sqDone ? `🦵 Bonus ${sqGoal} deep squats (+XP)` : `✅ I did my ${sqGoal}`;
-    $('sqBtn').classList.toggle('after', sqDone);
-    $('sqUndo').classList.toggle('hidden', !(S.days[k]?.sq || []).length);
+    // exercise tiles: tap to log; tapping a finished tile logs a bonus set
+    const tile = (id, btn, sub, undo, goalN, have, sets) => {
+      const done = !!goalN && have >= goalN;
+      $(id).classList.toggle('hidden', !goalN);
+      $(id).classList.toggle('done', done);
+      $(sub).textContent = done ? `Done · tap for +${goalN} bonus` : have ? `${have} / ${goalN} · tap when done` : `Tap when done · ${goalN}`;
+      $(btn).setAttribute('aria-label', done ? `Log a bonus ${goalN}` : `Log ${goalN}`);
+      $(undo).classList.toggle('hidden', !sets);
+    };
+    tile('taskPush', 'doneBtn', 'pushSub', 'undoBtn', goal, reps, (S.days[k]?.sets || []).length);
+    tile('taskSit', 'suBtn', 'suSub', 'suUndo', plan.su, su, (S.days[k]?.su || []).length);
+    tile('taskSquat', 'sqBtn', 'sqSub', 'sqUndo', plan.sq, sqReps(k), (S.days[k]?.sq || []).length);
 
     // optional water scoops
     const ws = scooped(k);
     $('taskScoop').classList.toggle('hidden', !S.scoopOn && !ws);
     $('taskScoop').classList.toggle('done', ws);
     $('scoopBtn').disabled = ws;
-    $('scoopBtn').textContent = ws ? '🌊 Water scoops done today' : '🌊 I did my water scoops';
+    $('scoopSub').textContent = ws ? 'Done · +15 XP' : 'Optional · +15 XP';
     $('scoopUndo').classList.toggle('hidden', !ws);
 
     // neck routine
@@ -1048,8 +1037,8 @@
     $('neckList').innerHTML = NECK.map((x) => {
       const n = (nk[x.id] || []).length;
       const pills = Array.from({ length: NECK_SETS }, (_, i) =>
-        `<button class="pill ${n > i ? 'on' : ''}" data-id="${x.id}" data-i="${i}" aria-pressed="${n > i}" aria-label="${x.n} set ${i + 1}">${n > i ? '✓ ' + NECK_REPS : 'Set ' + (i + 1)}</button>`).join('');
-      return `<div class="neck-row"><div class="nname">${x.n}<small>${x.c}</small></div>${pills}</div>`;
+        `<button class="pill ${n > i ? 'on' : ''}" data-id="${x.id}" data-i="${i}" aria-pressed="${n > i}" aria-label="${x.n} set ${i + 1} of ${NECK_REPS}">${n > i ? '✓' : i + 1}</button>`).join('');
+      return `<div class="neck-cell" title="${x.c}"><span>${x.n}</span><div class="pills">${pills}</div></div>`;
     }).join('');
 
     // quest
