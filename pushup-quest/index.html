@@ -32,6 +32,7 @@
   .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; gap: 6px; }
   .chip.fire { color: var(--accent2); }
+  .ss { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -.2em; }
   .chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .chip-wrap small { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1; }
   .chip.ice { color: var(--ice); }
@@ -290,7 +291,7 @@
   <header>
     <div class="brand">Fitly</div>
     <div class="chips">
-      <div class="chip-wrap"><div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div><small>streak</small></div>
+      <div class="chip-wrap"><div class="chip fire" title="Current streak"><svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="streakChip">0</span></div><small>streak</small></div>
       <div class="chip-wrap"><div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div><small>freezes</small></div>
     </div>
   </header>
@@ -428,7 +429,7 @@
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
         <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
         <li><b>Optional:</b> log your tai chi water scoops for <b>+15 XP</b>. Skipping them never breaks your streak.</li>
-        <li>A day counts toward your 🌠 streak when everything on that day's list is done.</li>
+        <li>A day counts toward your <svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg> streak when everything on that day's list is done.</li>
         <li><b>XP:</b> 1 per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
         <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
@@ -734,6 +735,9 @@
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
   }
 
+  // Shooting-star streak icon, drawn here so it has no emoji tile behind it.
+  const SS_ICON = '<svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
   // ---------- Levels ----------
   // XP needed to go from level L to L+1: 100 + 40*(L-1)
   function levelInfo(xp) {
@@ -978,7 +982,8 @@
     $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. Well done.` : 'Well done.';
     const icons = { push: '💪', su: '🍫', sq: '🦵', neck: '🦒' };
     const sum = $('cSum'); sum.innerHTML = '';
-    for (const line of [`🌠 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
+    { const d = document.createElement('div'); d.innerHTML = SS_ICON; d.append(` ${r.streak}-day streak`); sum.appendChild(d); }
+    { const d = document.createElement('div'); d.textContent = `⭐ Level ${lv.L} · ${rankFor(lv.L)}`; sum.appendChild(d); }
     const row = document.createElement('div'); row.className = 'c-tasks';
     for (const t of tasksFor(k)) {
       const sp = document.createElement('span');
@@ -1155,10 +1160,10 @@
     const left = tasks.filter((t) => !t.done).map((t) => t.name), hour = new Date().getHours();
     let status;
     if (complete) status = '🏆 All done today. See you tomorrow!';
-    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🌠 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `★ Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
     else status = `Still to do: ${left.join(', ')}`;
     if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
-    $('status').textContent = status;
+    if (status.startsWith('★ ')) { $('status').innerHTML = SS_ICON; $('status').append(' ' + status.slice(2)); } else $('status').textContent = status;
 
     // exercise tiles: tap to log; tapping a finished tile logs a bonus set
     const tile = (id, btn, sub, undo, goalN, have, sets) => {
