@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#020202">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Pushup Quest</title>
+<title>Fitly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@900&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -32,6 +32,8 @@
   .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; gap: 6px; }
   .chip.fire { color: var(--accent2); }
+  .chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .chip-wrap small { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1; }
   .chip.ice { color: var(--ice); }
 
   .card { background: var(--panel); border-radius: var(--radius); padding: 18px; margin: 12px 0; }
@@ -288,8 +290,8 @@
   <header>
     <div class="brand">Fitly</div>
     <div class="chips">
-      <div class="chip fire" title="Current streak">🔥 <span id="streakChip">0</span></div>
-      <div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div>
+      <div class="chip-wrap"><div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div><small>streak</small></div>
+      <div class="chip-wrap"><div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div><small>freezes</small></div>
     </div>
   </header>
 
@@ -426,7 +428,7 @@
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
         <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
         <li><b>Optional:</b> log your tai chi water scoops for <b>+15 XP</b>. Skipping them never breaks your streak.</li>
-        <li>A day counts toward your 🔥 streak when everything on that day's list is done.</li>
+        <li>A day counts toward your 🌠 streak when everything on that day's list is done.</li>
         <li><b>XP:</b> 1 per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
         <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
@@ -976,7 +978,7 @@
     $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. Well done.` : 'Well done.';
     const icons = { push: '💪', su: '🍫', sq: '🦵', neck: '🦒' };
     const sum = $('cSum'); sum.innerHTML = '';
-    for (const line of [`🔥 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
+    for (const line of [`🌠 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
     const row = document.createElement('div'); row.className = 'c-tasks';
     for (const t of tasksFor(k)) {
       const sp = document.createElement('span');
@@ -1153,7 +1155,7 @@
     const left = tasks.filter((t) => !t.done).map((t) => t.name), hour = new Date().getHours();
     let status;
     if (complete) status = '🏆 All done today. See you tomorrow!';
-    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🔥 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🌠 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
     else status = `Still to do: ${left.join(', ')}`;
     if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
     $('status').textContent = status;
@@ -1324,7 +1326,7 @@
 
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pushup-quest-${todayKey()}.json`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fitly-${todayKey()}.json`; a.click();
   };
   $('importBtn').onclick = () => $('importFile').click();
   $('importFile').onchange = async () => {
@@ -1345,7 +1347,7 @@
     if (S.lastNotif === tag) return;
     S.lastNotif = tag; save();
     const r = compute();
-    new Notification('Pushup Quest 💪', { body: `Still to do: ${tasksFor(k).filter((t) => !t.done).map((t) => t.name).join(', ')}${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
+    new Notification('Fitly 💪', { body: `Still to do: ${tasksFor(k).filter((t) => !t.done).map((t) => t.name).join(', ')}${r.streak ? ` — protect your ${r.streak}-day streak!` : '!'}`, icon: 'icon.svg', tag: 'pq' });
   }, 60 * 1000);
 
   // Re-render when the date rolls over or the app comes back to the foreground

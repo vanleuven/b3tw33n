@@ -1,10 +1,17 @@
 {
-  "name": "Pushup Quest",
-  "short_name": "Pushups",
-  "description": "A gamified tracker for doing 20 pushups a day.",
+  "name": "Fitly",
+  "short_name": "Fitly",
+  "description": "A gamified daily workout tracker: pushups, crunches, deep squats, a neck routine and tai chi water scoops.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#020202",
   "theme_color": "#020202",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
