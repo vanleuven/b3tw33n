@@ -113,6 +113,7 @@
     display: flex; align-items: center; justify-content: center; color: #0008; font-weight: 700; }
   .heat .l1 { background: #6b3a2a; } .heat .l2 { background: #b85a2c; } .heat .l3 { background: var(--accent); }
   .heat .l4 { background: var(--good); } .heat .frz { background: var(--ice); }
+  .heat .saved::after { content: '🧊'; position: absolute; top: -5px; right: -4px; font-size: 11px; }
   .heat .today { outline: 2px solid var(--text); outline-offset: 1px; }
   .heat .future { opacity: .25; }
   .dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 11px; color: var(--muted); margin-top: 8px; }
@@ -325,7 +326,7 @@
       <h3>Last 5 weeks</h3>
       <div class="dow"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
       <div class="heat" id="heat"></div>
-      <p class="muted small" style="margin:10px 0 0">🟩 all done · 🟧 partly done · 🟦 saved by a freeze</p>
+      <p class="muted small" style="margin:10px 0 0">🟩 all done · 🟧 in progress today · 🟦 missed (🧊 = a freeze saved your streak)</p>
     </div>
     <div class="card stats">
       <div class="stat"><span class="muted small">Total pushups</span><b id="sTotal">0</b></div>
@@ -517,7 +518,7 @@
   function compute() {
     const keys = Object.keys(S.days).filter(dayActive).sort();
     const today = todayKey();
-    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), total: 0, suTotal: 0, sqTotal: 0, scoopDays: 0, neckDays: 0,
+    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), missed: new Set(), total: 0, suTotal: 0, sqTotal: 0, scoopDays: 0, neckDays: 0,
                 daysHit: 0, maxDay: 0 };
     if (!keys.length) { r.badges = []; return r; }
     let d = parseKey(keys[0]);
@@ -534,6 +535,7 @@
         r.xp += 25 + 5 * Math.min(r.streak, 10);
         if (r.streak % 7 === 0) r.freezes = Math.min(3, r.freezes + 1);
       } else if (k !== today) {
+        r.missed.add(k);
         if (r.streak > 0 && r.freezes > 0) { r.freezes--; r.used++; r.frozen.add(k); }
         else r.streak = 0;
       }
@@ -1061,11 +1063,11 @@
       let cls = '';
       if (d > t) cls = 'future';
       else if (dayActive(dk) && dayComplete(dk)) cls = 'l4';
-      else if (r.frozen.has(dk)) cls = 'frz';
+      else if (r.missed.has(dk)) cls = r.frozen.has(dk) ? 'frz saved' : 'frz';
       else if (fr > 0) cls = fr >= 0.66 ? 'l3' : fr >= 0.33 ? 'l2' : 'l1';
       if (dk === k) cls += ' today';
       cell.className = cls;
-      cell.title = `${dk}: ${dayReps(dk)} pushups, ${suReps(dk)} crunches, ${sqReps(dk)} deep squats, ${neckSets(dk)} neck sets${scooped(dk) ? ', water scoops' : ''}`;
+      cell.title = `${dk}${r.frozen.has(dk) ? ' (missed, a freeze saved your streak)' : r.missed.has(dk) ? ' (missed)' : ''}: ${dayReps(dk)} pushups, ${suReps(dk)} crunches, ${sqReps(dk)} deep squats, ${neckSets(dk)} neck sets${scooped(dk) ? ', water scoops' : ''}`;
       cell.textContent = d.getDate();
       heat.appendChild(cell);
     }
