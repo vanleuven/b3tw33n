@@ -32,6 +32,8 @@
   .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; gap: 6px; }
   .chip.fire { color: var(--accent2); }
+  .chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .chip-wrap small { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1; }
   .chip.ice { color: var(--ice); }
 
   .card { background: var(--panel); border-radius: var(--radius); padding: 18px; margin: 12px 0; }
@@ -288,8 +290,8 @@
   <header>
     <div class="brand">Fitly</div>
     <div class="chips">
-      <div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div>
-      <div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div>
+      <div class="chip-wrap"><div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div><small>streak</small></div>
+      <div class="chip-wrap"><div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div><small>freezes</small></div>
     </div>
   </header>
 
