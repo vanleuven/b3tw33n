@@ -32,6 +32,10 @@
   .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; gap: 6px; }
   .chip.fire { color: var(--accent2); }
+  .ss { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -.2em; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; }
+  .preset { min-width: 52px; height: 40px; padding: 0 12px; border-radius: 99px; background: var(--panel2); font-weight: 700; font-size: 15px; }
+  .preset.on { background: var(--accent); color: #fff; }
   .chip-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .chip-wrap small { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1; }
   .chip.ice { color: var(--ice); }
@@ -182,6 +186,9 @@
   .sp-hero h2 { margin: 14px 0 6px; font-size: clamp(36px, 11vw, 52px); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; color: #fff; }
   .sp-hero p { margin: 0 0 18px; color: #d9cdf5; font-size: 15px; line-height: 1.45; max-width: 30ch; }
   .sp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sp-stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-track { height: 8px; margin-top: 12px; border-radius: 99px; background: #ffffff1c; overflow: hidden; }
+  .sp-track i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #8446CE, #c7a6ff, #fff); transition: width .6s; }
   .sp-stat { text-align: center; padding: 10px 4px; border-radius: 14px; background: #ffffff12; border: 1px solid #ffffff22;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .sp-stat b { display: block; font-size: 28px; font-weight: 700; color: #fff; line-height: 1.1; }
@@ -290,7 +297,7 @@
   <header>
     <div class="brand">Fitly</div>
     <div class="chips">
-      <div class="chip-wrap"><div class="chip fire" title="Current streak">🌠 <span id="streakChip">0</span></div><small>streak</small></div>
+      <div class="chip-wrap"><div class="chip fire" title="Current streak"><svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="streakChip">0</span></div><small>streak</small></div>
       <div class="chip-wrap"><div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div><small>freezes</small></div>
     </div>
   </header>
@@ -313,10 +320,10 @@
       </div>
       <div class="top-info">
         <div class="level-row">
-          <b>Lv <span id="lvl">1</span> · <span id="rank">Rookie</span></b>
-          <span class="muted small"><span id="xpIn">0</span> / <span id="xpNeed">100</span> XP</span>
+          <b id="goalTitle">🎯 Goal: 30 days</b>
+          <span class="muted small" id="goalProg">0 / 30</span>
         </div>
-        <div class="bar"><i id="xpBar"></i></div>
+        <div class="bar"><i id="goalBar"></i></div>
         <div class="status" id="status"></div>
         <button class="linkbtn hidden" id="replayBtn">✨ Replay celebration</button>
       </div>
@@ -339,7 +346,7 @@
         <button class="tile-undo" id="sqUndo" aria-label="Undo last deep squats">↩</button>
       </div>
       <div class="tile task optional" id="taskScoop">
-        <button class="tile-main" id="scoopBtn"><span class="ticon">🌊</span><span class="tname">Water scoops</span><span class="tsub" id="scoopSub">Optional · +15 XP</span></button>
+        <button class="tile-main" id="scoopBtn"><span class="ticon">🌊</span><span class="tname">Water scoops</span><span class="tsub" id="scoopSub">Optional</span></button>
         <span class="tcheck">✓</span>
         <button class="tile-undo" id="scoopUndo" aria-label="Undo water scoops">↩</button>
       </div>
@@ -356,7 +363,7 @@
       <div class="quest" id="quest">
         <div class="icon" id="questIcon">🎯</div>
         <div>
-          <div class="muted small">DAILY SIDE QUEST · +<span id="questXp">15</span> XP</div>
+          <div class="muted small">DAILY SIDE QUEST</div>
           <div class="qtitle" id="questTitle">…</div>
           <div class="muted small" id="questDesc"></div>
         </div>
@@ -382,9 +389,8 @@
       <div class="stat"><span class="muted small">Best streak</span><b id="sBest">0</b></div>
       <div class="stat"><span class="muted small">Perfect days</span><b id="sDays">0</b></div>
       <div class="stat"><span class="muted small">Most pushups in a day</span><b id="sMax">0</b></div>
-      <div class="stat"><span class="muted small">Total XP</span><b id="sXp">0</b></div>
       <div class="stat"><span class="muted small">Freezes used</span><b id="sFrz">0</b></div>
-      <div class="stat"><span class="muted small">Badges earned</span><b id="sBadges">0</b></div>
+      <div class="stat"><span class="muted small">Streak badges</span><b id="sBadges">0</b></div>
     </div>
     <div class="card">
       <h3>Today's log</h3>
@@ -396,14 +402,14 @@
   <section id="view-badges" class="hidden">
     <div class="sp-hero">
       <svg class="sp-accent" viewBox="0 0 64 64" aria-hidden="true"><polygon id="spStar" fill="#8446CE"/></svg>
-      <span class="sp-pill">🔭 <span id="badgeCount">0 of 0</span> worlds discovered</span>
-      <h2>Your galaxy</h2>
-      <p>Every badge you earn lights up a new world. Each one is worth bonus XP.</p>
-      <div class="sp-stats">
-        <div class="sp-stat"><b id="spFound">0</b><span>Discovered</span></div>
-        <div class="sp-stat"><b id="spDark">0</b><span>Still dark</span></div>
-        <div class="sp-stat"><b id="spXp">0</b><span>Badge XP</span></div>
+      <span class="sp-pill">🎯 <span id="badgeCount">30 days to your goal</span></span>
+      <h2>Streak voyage</h2>
+      <p>All or nothing: every day you finish everything takes you further out. Miss one without a freeze and you're back at launch.</p>
+      <div class="sp-stats two">
+        <div class="sp-stat"><b id="spStreak">0</b><span>Day streak</span></div>
+        <div class="sp-stat"><b id="spGoal">30</b><span>Goal (days)</span></div>
       </div>
+      <div class="sp-track"><i id="spBar"></i></div>
     </div>
     <div id="badges"></div>
   </section>
@@ -412,6 +418,8 @@
   <section id="view-settings" class="hidden">
     <div class="card">
       <h3>Settings</h3>
+      <label class="set">Streak goal (days in a row) <input type="number" id="streakGoalInput" min="1" max="1000"></label>
+      <div class="presets" id="streakPresets"><button type="button" class="preset" data-v="7">7</button><button type="button" class="preset" data-v="14">14</button><button type="button" class="preset" data-v="30">30</button><button type="button" class="preset" data-v="60">60</button><button type="button" class="preset" data-v="100">100</button><button type="button" class="preset" data-v="365">365</button></div>
       <label class="set">Pushups per day <input type="number" id="goalInput" min="1" max="500"></label>
       <label class="set">Crunches per day (0 turns them off) <input type="number" id="suGoalInput" min="0" max="1000"></label>
       <label class="set">Deep squats per day (0 turns them off) <input type="number" id="sqGoalInput" min="0" max="1000"></label>
@@ -427,11 +435,11 @@
       <ul class="muted small" style="padding-left:18px">
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
         <li><b>Every other day:</b> tick off 2 sets of 10 for each neck exercise. Tap <b>Move neck day</b> to shift the schedule by a day.</li>
-        <li><b>Optional:</b> log your tai chi water scoops for <b>+15 XP</b>. Skipping them never breaks your streak.</li>
-        <li>A day counts toward your 🌠 streak when everything on that day's list is done.</li>
-        <li><b>XP:</b> 1 per pushup, 1 per 2 crunches, 1 per deep squat, 5 per neck set. Finishing the day gives <b>+25 XP</b>, plus <b>+5 XP</b> per streak day (up to +50).</li>
+        <li><b>Optional:</b> log your tai chi water scoops. Skipping them never breaks your streak.</li>
+        <li>A day counts toward your <svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg> streak when everything on that day's list is done.</li>
+        <li><b>Streak goal:</b> set how many days in a row you're aiming for in Settings. Badges on the Badges page mark each streak milestone.</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
-        <li>Complete the <b>daily side quest</b> for extra XP. Unlock badges for bonus XP.</li>
+        <li>The <b>daily side quest</b> is an optional extra challenge.</li>
       </ul>
     </div>
     <div class="card">
@@ -488,7 +496,7 @@
 
   // ---------- State ----------
   // days: { 'YYYY-MM-DD': { g: pushup goal, sets: [{ n, t }], sg: crunch goal, su: [{ n, t }], qg: squat goal, sq: [{ n, t }], ws: [t] (optional water scoops), nd: neck day?, neck: { exerciseId: [t, t] } } }
-  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, scoopOn: true, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], lastLevel: 1 });
+  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, scoopOn: true, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], streakGoal: 30 });
   let S;
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = defaults(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -499,7 +507,6 @@
   const suReps = (k) => (S.days[k]?.su || []).reduce((a, s) => a + s.n, 0);
   const sqReps = (k) => (S.days[k]?.sq || []).reduce((a, s) => a + s.n, 0);
   const scooped = (k) => (S.days[k]?.ws || []).length > 0;
-  const SCOOP_XP = 15;
 
   // ---------- Routine ----------
   const NECK = [
@@ -564,14 +571,13 @@
     let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return QUESTS[h % QUESTS.length];
   };
-  const QUEST_XP = 15;
   const questDone = (k) => { const d = S.days[k]; if (!d || !d.sets.length) return false; return !!questFor(k).check(d, dayReps(k)); };
 
   // ---------- Derived game state (fully recomputed from history, so undo is always safe) ----------
   function compute() {
     const keys = Object.keys(S.days).filter(dayActive).sort();
     const today = todayKey();
-    const r = { xp: 0, streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), missed: new Set(), total: 0, suTotal: 0, sqTotal: 0, scoopDays: 0, neckDays: 0,
+    const r = { streak: 0, best: 0, freezes: 0, used: 0, frozen: new Set(), missed: new Set(), total: 0, suTotal: 0, sqTotal: 0, scoopDays: 0, neckDays: 0,
                 daysHit: 0, maxDay: 0 };
     if (!keys.length) { r.badges = []; return r; }
     let d = parseKey(keys[0]);
@@ -580,12 +586,9 @@
       const k = dkey(d), reps = dayReps(k), su = suReps(k), sq = sqReps(k), ns = neckSets(k), hit = dayComplete(k);
       r.total += reps; r.suTotal += su; r.sqTotal += sq; r.maxDay = Math.max(r.maxDay, reps);
       if (ns >= NECK_TOTAL) r.neckDays++;
-      r.xp += reps + Math.round(su / 2) + sq + 5 * ns;
-      if (scooped(k)) { r.scoopDays++; r.xp += SCOOP_XP; }
-      if (questDone(k)) r.xp += QUEST_XP;
+      if (scooped(k)) r.scoopDays++;
       if (hit) {
         r.streak++; r.daysHit++;
-        r.xp += 25 + 5 * Math.min(r.streak, 10);
         if (r.streak % 7 === 0) r.freezes = Math.min(3, r.freezes + 1);
       } else if (k !== today) {
         r.missed.add(k);
@@ -595,43 +598,43 @@
       r.best = Math.max(r.best, r.streak);
       d = addDays(d, 1);
     }
-    // Badges add XP too
     r.badges = BADGES.filter((b) => b.test(r));
-    r.xp += r.badges.reduce((a, b) => a + b.xp, 0);
     return r;
   }
 
   const allSets = () => Object.values(S.days).flatMap((d) => [...(d.sets || []), ...(d.su || []), ...(d.sq || [])]);
   const BADGES = [
-    { id: 'first', e: '🐣', n: 'First Rep', d: 'Log your first pushup', xp: 10, test: (r) => r.total >= 1 },
-    { id: 'goal1', e: '✅', n: 'Goal Getter', d: 'Finish a full day', xp: 20, test: (r) => r.daysHit >= 1 },
-    { id: 's3', e: '🔥', n: 'On Fire', d: '3-day streak', xp: 30, test: (r) => r.best >= 3 },
-    { id: 's7', e: '📅', n: 'Full Week', d: '7-day streak', xp: 75, test: (r) => r.best >= 7 },
-    { id: 's14', e: '⚔️', n: 'Fortnight', d: '14-day streak', xp: 150, test: (r) => r.best >= 14 },
-    { id: 's30', e: '🌕', n: 'Moon Cycle', d: '30-day streak', xp: 300, test: (r) => r.best >= 30 },
-    { id: 's100', e: '👑', n: 'Legend', d: '100-day streak', xp: 1000, test: (r) => r.best >= 100 },
-    { id: 't100', e: '💪', n: 'Century', d: '100 total pushups', xp: 25, test: (r) => r.total >= 100 },
-    { id: 't500', e: '🏋️', n: 'Iron Arms', d: '500 total pushups', xp: 75, test: (r) => r.total >= 500 },
-    { id: 't1k', e: '🦍', n: 'Gorilla', d: '1,000 total pushups', xp: 150, test: (r) => r.total >= 1000 },
-    { id: 't5k', e: '🗿', n: 'Unbreakable', d: '5,000 total pushups', xp: 500, test: (r) => r.total >= 5000 },
-    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Two pushup sets in one day', xp: 40, test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
-    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 pushups in one day', xp: 100, test: (r) => r.maxDay >= 100 },
-    { id: 'su1', e: '🍫', n: 'Core Starter', d: 'Log your first crunches', xp: 10, test: (r) => r.suTotal >= 1 },
-    { id: 'su1k', e: '🪨', n: 'Rock Core', d: '1,000 total crunches', xp: 100, test: (r) => r.suTotal >= 1000 },
-    { id: 'su5k', e: '🛡️', n: 'Iron Core', d: '5,000 total crunches', xp: 300, test: (r) => r.suTotal >= 5000 },
-    { id: 'sq1', e: '🦵', n: 'Low Rider', d: 'Log your first deep squats', xp: 10, test: (r) => r.sqTotal >= 1 },
-    { id: 'sq1k', e: '🌳', n: 'Tree Trunks', d: '1,000 total deep squats', xp: 100, test: (r) => r.sqTotal >= 1000 },
-    { id: 'sq5k', e: '🏛️', n: 'Pillars', d: '5,000 total deep squats', xp: 300, test: (r) => r.sqTotal >= 5000 },
-    { id: 'ws1', e: '🌊', n: 'Flowing Water', d: 'Your first water scoops', xp: 10, test: (r) => r.scoopDays >= 1 },
-    { id: 'ws10', e: '🐉', n: 'Dragon Flow', d: 'Water scoops on 10 days', xp: 60, test: (r) => r.scoopDays >= 10 },
-    { id: 'ws50', e: '☯️', n: 'Still Water', d: 'Water scoops on 50 days', xp: 250, test: (r) => r.scoopDays >= 50 },
-    { id: 'neck1', e: '🦒', n: 'Neck Day', d: 'Finish a full neck routine', xp: 20, test: (r) => r.neckDays >= 1 },
-    { id: 'neck10', e: '🐂', n: 'Bull Neck', d: '10 neck routines', xp: 100, test: (r) => r.neckDays >= 10 },
-    { id: 'neck50', e: '🦬', n: 'Iron Neck', d: '50 neck routines', xp: 300, test: (r) => r.neckDays >= 50 },
-    { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
-    { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', xp: 20, test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
-    { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', xp: 20, test: (r) => r.used >= 1 },
-    { id: 'quest10', e: '🗺️', n: 'Adventurer', d: 'Complete 10 side quests', xp: 60, test: () => Object.keys(S.days).filter(questDone).length >= 10 },
+    { id: 'first', e: '🐣', n: 'First Rep', d: 'Log your first pushup', test: (r) => r.total >= 1 },
+    { id: 'goal1', e: '✅', n: 'Goal Getter', d: 'Finish a full day', test: (r) => r.daysHit >= 1 },
+    { id: 's3', e: '🔥', n: 'On Fire', d: '3-day streak', test: (r) => r.best >= 3 },
+    { id: 's7', e: '📅', n: 'Full Week', d: '7-day streak', test: (r) => r.best >= 7 },
+    { id: 's14', e: '⚔️', n: 'Fortnight', d: '14-day streak', test: (r) => r.best >= 14 },
+    { id: 's30', e: '🌕', n: 'Moon Cycle', d: '30-day streak', test: (r) => r.best >= 30 },
+    { id: 's60', e: '🪐', n: 'Two Moons', d: '60-day streak', test: (r) => r.best >= 60 },
+    { id: 's100', e: '👑', n: 'Legend', d: '100-day streak', test: (r) => r.best >= 100 },
+    { id: 's365', e: '💥', n: 'Year', d: '365-day streak', test: (r) => r.best >= 365 },
+    { id: 't100', e: '💪', n: 'Century', d: '100 total pushups', test: (r) => r.total >= 100 },
+    { id: 't500', e: '🏋️', n: 'Iron Arms', d: '500 total pushups', test: (r) => r.total >= 500 },
+    { id: 't1k', e: '🦍', n: 'Gorilla', d: '1,000 total pushups', test: (r) => r.total >= 1000 },
+    { id: 't5k', e: '🗿', n: 'Unbreakable', d: '5,000 total pushups', test: (r) => r.total >= 5000 },
+    { id: 'd40', e: '🚀', n: 'Overachiever', d: 'Two pushup sets in one day', test: () => Object.keys(S.days).some((k) => dayReps(k) >= 2 * dayGoal(k)) },
+    { id: 'd100', e: '💯', n: 'Beast Mode', d: '100 pushups in one day', test: (r) => r.maxDay >= 100 },
+    { id: 'su1', e: '🍫', n: 'Core Starter', d: 'Log your first crunches', test: (r) => r.suTotal >= 1 },
+    { id: 'su1k', e: '🪨', n: 'Rock Core', d: '1,000 total crunches', test: (r) => r.suTotal >= 1000 },
+    { id: 'su5k', e: '🛡️', n: 'Iron Core', d: '5,000 total crunches', test: (r) => r.suTotal >= 5000 },
+    { id: 'sq1', e: '🦵', n: 'Low Rider', d: 'Log your first deep squats', test: (r) => r.sqTotal >= 1 },
+    { id: 'sq1k', e: '🌳', n: 'Tree Trunks', d: '1,000 total deep squats', test: (r) => r.sqTotal >= 1000 },
+    { id: 'sq5k', e: '🏛️', n: 'Pillars', d: '5,000 total deep squats', test: (r) => r.sqTotal >= 5000 },
+    { id: 'ws1', e: '🌊', n: 'Flowing Water', d: 'Your first water scoops', test: (r) => r.scoopDays >= 1 },
+    { id: 'ws10', e: '🐉', n: 'Dragon Flow', d: 'Water scoops on 10 days', test: (r) => r.scoopDays >= 10 },
+    { id: 'ws50', e: '☯️', n: 'Still Water', d: 'Water scoops on 50 days', test: (r) => r.scoopDays >= 50 },
+    { id: 'neck1', e: '🦒', n: 'Neck Day', d: 'Finish a full neck routine', test: (r) => r.neckDays >= 1 },
+    { id: 'neck10', e: '🐂', n: 'Bull Neck', d: '10 neck routines', test: (r) => r.neckDays >= 10 },
+    { id: 'neck50', e: '🦬', n: 'Iron Neck', d: '50 neck routines', test: (r) => r.neckDays >= 50 },
+    { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
+    { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
+    { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', test: (r) => r.used >= 1 },
+    { id: 'quest10', e: '🗺️', n: 'Adventurer', d: 'Complete 10 side quests', test: () => Object.keys(S.days).filter(questDone).length >= 10 },
   ];
 
   // Space names and the celestial body each badge is drawn as. Ids and unlock rules above stay the same.
@@ -646,7 +649,9 @@
     s7:      { e: '🌕', n: 'Moonshot',      t: 'moon',      c: ['#fffbe8', '#e3d9b8', '#7d7558'] },
     s14:     { e: '🔴', n: 'Red Planet',    t: 'planet',    c: ['#ffc9a8', '#e0592e', '#5e170a'] },
     s30:     { e: '🪐', n: 'Gas Giant',     t: 'bands',     c: ['#ffe9c7', '#d99a5b', '#6e3818'] },
+    s60:     { e: '🪐', n: 'Ringed World',  t: 'ring',      c: ['#fff1d6', '#e3b96f', '#704c1a'] },
     s100:    { e: '🌌', n: 'Galaxy Core',   t: 'galaxy',    c: ['#ffffff', '#ffc23d', '#ff4f6d'] },
+    s365:    { e: '💥', n: 'Supernova',     t: 'star',      c: ['#ffffff', '#ff9ad1', '#8446CE'] },
     t100:    { e: '🪨', n: 'Asteroid',      t: 'asteroids', c: ['#e3dccf', '#8f8676', '#38322a'] },
     t500:    { e: '🌍', n: 'Blue Marble',   t: 'planet',    c: ['#c9f2ff', '#3d8bff', '#0b2463'] },
     t1k:     { e: '🪐', n: 'Ringed World',  t: 'ring',      c: ['#fff1d6', '#e3b96f', '#704c1a'] },
@@ -667,14 +672,13 @@
     ws50:    { e: '☯️', n: 'Calm Nebula',   t: 'nebula',    c: ['#9fe8ff', '#6cc8ff', '#c7a6ff'] },
   };
   BADGES.forEach((b) => Object.assign(b, SPACE[b.id] || {}));
+  // Only full-day streaks earn badges: keep the streak voyage, drop the rest.
+  const VOYAGE = ['s3', 's7', 's14', 's30', 's60', 's100', 's365', 'frz'];
+  for (let i = BADGES.length - 1; i >= 0; i--) if (!VOYAGE.includes(BADGES[i].id)) BADGES.splice(i, 1);
+  BADGES.sort((a, b) => VOYAGE.indexOf(a.id) - VOYAGE.indexOf(b.id));
+  BADGES.forEach((b) => { const m = /^s(\d+)$/.exec(b.id); if (m) b.days = +m[1]; });
   const SYSTEMS = [
-    { n: 'Streak voyage', sub: 'days in a row', ids: ['s3', 's7', 's14', 's30', 's100', 'frz'] },
-    { n: 'Pushup belt', sub: 'pushups', ids: ['first', 't100', 't500', 't1k', 't5k', 'd40', 'd100'] },
-    { n: 'Core worlds', sub: 'crunches', ids: ['su1', 'su1k', 'su5k'] },
-    { n: 'Gravity wells', sub: 'deep squats', ids: ['sq1', 'sq1k', 'sq5k'] },
-    { n: 'Orbiters', sub: 'neck routine', ids: ['neck1', 'neck10', 'neck50'] },
-    { n: 'Ocean moons', sub: 'water scoops', ids: ['ws1', 'ws10', 'ws50'] },
-    { n: 'Special missions', sub: 'one-offs', ids: ['goal1', 'early', 'owl', 'quest10'] },
+    { n: 'Milestones', sub: 'all or nothing', ids: VOYAGE },
   ];
 
   // 7-point star, the accent shape from the style guide.
@@ -734,15 +738,8 @@
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
   }
 
-  // ---------- Levels ----------
-  // XP needed to go from level L to L+1: 100 + 40*(L-1)
-  function levelInfo(xp) {
-    let L = 1, need = 100;
-    while (xp >= need) { xp -= need; L++; need = 100 + 40 * (L - 1); }
-    return { L, into: xp, need };
-  }
-  const RANKS = [[1, 'Rookie'], [3, 'Recruit'], [5, 'Grinder'], [8, 'Warrior'], [12, 'Gladiator'], [16, 'Titan'], [21, 'Spartan'], [27, 'Demigod'], [35, 'Pushup Deity']];
-  const rankFor = (L) => RANKS.filter(([l]) => L >= l).pop()[1];
+  // Shooting-star streak icon, drawn here so it has no emoji tile behind it.
+  const SS_ICON = '<svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 
   // ---------- Effects ----------
   let actx;
@@ -974,11 +971,12 @@
     sizeCanvases(); makeSprites(); parts = []; auroraPhase = 0; lastFrame = 0;
     energy = 0; setEnergy(0, 1, 'out');
     stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 0.4 + Math.random() * 1.1, sp: 0.4 + Math.random() * 1.6, ph: Math.random() * 6 }));
-    const k = todayKey(), lv = levelInfo(r.xp);
+    const k = todayKey(), sg = S.streakGoal || 30;
     $('cTitle').textContent = r.streak > 1 ? `Day ${r.streak}. Well done.` : 'Well done.';
     const icons = { push: '💪', su: '🍫', sq: '🦵', neck: '🦒' };
     const sum = $('cSum'); sum.innerHTML = '';
-    for (const line of [`🌠 ${r.streak}-day streak`, `⭐ Level ${lv.L} · ${rankFor(lv.L)}`]) { const d = document.createElement('div'); d.textContent = line; sum.appendChild(d); }
+    { const d = document.createElement('div'); d.innerHTML = SS_ICON; d.append(` ${r.streak}-day streak`); sum.appendChild(d); }
+    { const d = document.createElement('div'); d.textContent = r.streak >= sg ? `🎯 Goal reached: ${sg} days` : `🎯 Goal: ${r.streak} of ${sg} days`; sum.appendChild(d); }
     const row = document.createElement('div'); row.className = 'c-tasks';
     for (const t of tasksFor(k)) {
       const sp = document.createElement('span');
@@ -1056,24 +1054,23 @@
   // Runs one change to today's log, then celebrates whatever it unlocked.
   function act(evt, change) {
     const k = todayKey(), before = compute();
-    const wasComplete = dayComplete(k), wasQuest = questDone(k);
+    const wasComplete = dayComplete(k), wasQuest = questDone(k), neckBefore = neckSets(k);
     const wasDone = Object.fromEntries(tasksFor(k).map((t) => [t.id, t.done]));
     change(ensureDay(k));
     touch(); save();
-    const after = compute(), gained = after.xp - before.xp, nowComplete = dayComplete(k);
+    const after = compute(), nowComplete = dayComplete(k);
+    const amt = (x) => x.total + x.suTotal + x.sqTotal + x.scoopDays, gained = amt(after) - amt(before) + neckSets(k) - neckBefore;
 
     beep(gained > 0 ? 720 : 360, 0.09, 'square', 0.08); vibrate(20);
-    if (gained > 0) {
-      const rect = evt?.target?.getBoundingClientRect?.();
-      floater(`+${gained} XP`, rect ? rect.left + rect.width / 2 - 30 : innerWidth / 2 - 30, rect ? rect.top : innerHeight / 2);
-    }
     if (!wasComplete && nowComplete) {
       celebrate(after);
       if (after.freezes > before.freezes) toast('🧊 Earned a streak freeze!', true);
+      const sg = S.streakGoal || 30;
+      if (after.streak >= sg && before.streak < sg) toast(`🎯 Streak goal reached: ${sg} days in a row!`, true, 5000);
     } else {
       for (const t of tasksFor(k)) if (t.done && !wasDone[t.id]) { toast(`✅ ${cap(t.name)} done!`, true); fanfare(); }
     }
-    if (!wasQuest && questDone(k)) setTimeout(() => toast(`🗺️ Side quest complete! +${QUEST_XP} XP`, true), 500);
+    if (!wasQuest && questDone(k)) setTimeout(() => toast('🗺️ Side quest complete!', true), 500);
     render(after, true);
   }
 
@@ -1135,15 +1132,11 @@
     $('streakChip').textContent = r.streak;
     $('freezeChip').textContent = r.freezes;
 
-    // level
-    const lv = levelInfo(r.xp);
-    $('lvl').textContent = lv.L; $('rank').textContent = rankFor(lv.L);
-    $('xpIn').textContent = lv.into; $('xpNeed').textContent = lv.need;
-    $('xpBar').style.width = (100 * lv.into / lv.need) + '%';
-    if (celebrate && lv.L > (S.lastLevel || 1)) {
-      setTimeout(() => { toast(`⬆️ LEVEL UP! Level ${lv.L} — ${rankFor(lv.L)}`, true, 4000); fanfare(); confetti(); }, 700);
-    }
-    S.lastLevel = lv.L;
+    // streak goal
+    const sg = S.streakGoal || 30;
+    $('goalTitle').textContent = r.streak >= sg ? `🎯 ${sg}-day goal reached` : `🎯 Goal: ${sg} days`;
+    $('goalProg').textContent = `${Math.min(r.streak, sg)} / ${sg}`;
+    $('goalBar').style.width = (100 * Math.min(1, r.streak / sg)) + '%';
 
     // ring: how much of today's list is done
     const tasks = tasksFor(k), doneCount = tasks.filter((t) => t.done).length;
@@ -1155,17 +1148,17 @@
     const left = tasks.filter((t) => !t.done).map((t) => t.name), hour = new Date().getHours();
     let status;
     if (complete) status = '🏆 All done today. See you tomorrow!';
-    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `🌠 Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
+    else if (!reps && !su && !sqReps(k) && !ns) status = r.streak > 0 ? `★ Keep your ${r.streak}-day streak alive!` : "Let's start a streak today 💥";
     else status = `Still to do: ${left.join(', ')}`;
     if (!complete && hour >= 20 && r.streak > 0) status = `⚠️ Finish your ${left.join(' and ')} to save your ${r.streak}-day streak!`;
-    $('status').textContent = status;
+    if (status.startsWith('★ ')) { $('status').innerHTML = SS_ICON; $('status').append(' ' + status.slice(2)); } else $('status').textContent = status;
 
     // exercise tiles: tap to log; tapping a finished tile logs a bonus set
     const tile = (id, btn, sub, undo, goalN, have, sets) => {
       const done = !!goalN && have >= goalN;
       $(id).classList.toggle('hidden', !goalN);
       $(id).classList.toggle('done', done);
-      $(sub).textContent = done ? `Done · tap for +${goalN} bonus` : have ? `${have} / ${goalN} · tap when done` : `Tap when done · ${goalN}`;
+      $(sub).textContent = done ? `Done ✓ · tap to log another` : have ? `${have} / ${goalN} · tap when done` : `Tap when done · ${goalN}`;
       $(btn).setAttribute('aria-label', done ? `Log a bonus ${goalN}` : `Log ${goalN}`);
       $(undo).classList.toggle('hidden', !sets);
     };
@@ -1178,7 +1171,7 @@
     $('taskScoop').classList.toggle('hidden', !S.scoopOn && !ws);
     $('taskScoop').classList.toggle('done', ws);
     $('scoopBtn').disabled = ws;
-    $('scoopSub').textContent = ws ? 'Done · +15 XP' : 'Optional · +15 XP';
+    $('scoopSub').textContent = ws ? 'Done ✓' : 'Optional';
     $('scoopUndo').classList.toggle('hidden', !ws);
 
     // neck routine
@@ -1199,7 +1192,6 @@
     // quest
     const q = questFor(k);
     $('questIcon').textContent = q.icon; $('questTitle').textContent = q.title; $('questDesc').textContent = q.desc;
-    $('questXp').textContent = QUEST_XP;
     $('quest').classList.toggle('done', questDone(k));
 
     // motto
@@ -1229,7 +1221,7 @@
     $('sTotal').textContent = r.total.toLocaleString(); $('sBest').textContent = r.best;
     $('sDays').textContent = r.daysHit; $('sMax').textContent = r.maxDay;
     $('sSit').textContent = r.suTotal.toLocaleString(); $('sSquat').textContent = r.sqTotal.toLocaleString(); $('sBadges').textContent = (r.badges || []).length; $('sNeck').textContent = r.neckDays;
-    $('sXp').textContent = r.xp.toLocaleString(); $('sFrz').textContent = r.used;
+    $('sFrz').textContent = r.used;
 
     // today's log
     const dd = S.days[k] || {};
@@ -1247,19 +1239,20 @@
     // badges: a galaxy map, one card per world
     const have = new Set((r.badges || []).map((b) => b.id));
     const byId = Object.fromEntries(BADGES.map((b) => [b.id, b]));
-    $('badgeCount').textContent = `${have.size} of ${BADGES.length}`;
-    $('spFound').textContent = have.size; $('spDark').textContent = BADGES.length - have.size;
-    $('spXp').textContent = (r.badges || []).reduce((a, b) => a + b.xp, 0).toLocaleString();
+    const sgoal = S.streakGoal || 30, toGo = Math.max(0, sgoal - r.streak);
+    $('badgeCount').textContent = toGo ? `${toGo} day${toGo === 1 ? '' : 's'} to your ${sgoal}-day goal` : `${sgoal}-day goal reached!`;
+    $('spStreak').textContent = r.streak; $('spGoal').textContent = sgoal;
+    $('spBar').style.width = (100 * Math.min(1, r.streak / sgoal)) + '%';
     const mini = `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="${starPts(32, 32, 30, 13)}" fill="#8446CE"/></svg>`;
     $('badges').innerHTML = SYSTEMS.map((sys) => {
       const list = sys.ids.map((i) => byId[i]).filter(Boolean), got = list.filter((b) => have.has(b.id)).length;
       return `<div class="sp-sys"><div class="sp-sys-h">${mini}<h3>${sys.n}</h3><small>${sys.sub}</small><span class="cnt">${got}/${list.length}</span></div>
-        <div class="sp-orbs">${list.map((b) => `<div class="sp-orb ${have.has(b.id) ? 'on' : 'off'}">${orbSvg(b)}<span class="n">${b.n}</span><span class="d">${b.d}</span><span class="xp">${have.has(b.id) ? '✓ ' : ''}${b.xp} XP</span></div>`).join('')}</div></div>`;
+        <div class="sp-orbs">${list.map((b) => `<div class="sp-orb ${have.has(b.id) ? 'on' : 'off'}">${orbSvg(b)}<span class="n">${b.n}</span><span class="d">${b.d}</span><span class="xp">${have.has(b.id) ? '✓ Reached' : b.days ? `${Math.max(1, b.days - r.streak)} to go` : 'Not yet'}</span></div>`).join('')}</div></div>`;
     }).join('');
     const seen = new Set(S.seenBadges);
     const fresh = (r.badges || []).filter((b) => !seen.has(b.id));
     if (fresh.length) {
-      fresh.forEach((b, i) => setTimeout(() => toast(`${b.e} New world discovered: ${b.n}! +${b.xp} XP`, true, 3500), 1200 + i * 700));
+      fresh.forEach((b, i) => setTimeout(() => toast(`${b.e} New world reached: ${b.n}!`, true, 3500), 1200 + i * 700));
       S.seenBadges = [...seen, ...fresh.map((b) => b.id)];
     }
     save();
@@ -1288,6 +1281,14 @@
     scrollTo(0, 0);
   });
 
+  const showStreakGoal = () => {
+    $('streakGoalInput').value = S.streakGoal || 30;
+    document.querySelectorAll('#streakPresets .preset').forEach((b) => b.classList.toggle('on', +b.dataset.v === (S.streakGoal || 30)));
+  };
+  const setStreakGoal = (v) => { S.streakGoal = Math.max(1, Math.min(1000, v || 30)); showStreakGoal(); touch(); save(); render(); };
+  $('streakGoalInput').onchange = () => setStreakGoal(parseInt($('streakGoalInput').value, 10));
+  document.querySelectorAll('#streakPresets .preset').forEach((b) => { b.onclick = () => setStreakGoal(+b.dataset.v); });
+  showStreakGoal();
   $('goalInput').value = S.goal; $('soundInput').checked = S.sound; $('vibeInput').checked = S.vibe; $('notifInput').checked = S.notif;
   $('goalInput').onchange = () => {
     const g = Math.max(1, Math.min(500, parseInt($('goalInput').value, 10) || 20));
