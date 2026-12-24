@@ -27,8 +27,7 @@
   .hidden { display: none !important; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; }
-  .brand { font-family: "Unbounded", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: -.03em; }
-  .brand span { color: var(--accent); }
+  .brand { font-family: "Unbounded", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: -.03em; color: #fff; }
   .chips { display: flex; gap: 8px; }
   .chip { background: var(--panel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; gap: 6px; }
@@ -287,7 +286,7 @@
 
 <main>
   <header>
-    <div class="brand" aria-label="Fitly">Fit<span>ly</span></div>
+    <div class="brand">Fitly</div>
     <div class="chips">
       <div class="chip fire" title="Current streak">🔥 <span id="streakChip">0</span></div>
       <div class="chip ice" title="Streak freezes">🧊 <span id="freezeChip">0</span></div>
