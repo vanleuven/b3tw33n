@@ -754,7 +754,7 @@
   let celebrating = false, phase = 'idle', toastQueue = [], timers = [], breathTimer = 0, raf = 0;
   let cBus = null, cNodes = [], amb = null, parts = [], stars = [], auroraPhase = 0, lastFrame = 0;
   let energy = 0, eFrom = 0, eTo = 0, eT0 = 0, eDur = 1, eEase = 'out';
-  const RISE = 6.5;                                                   // seconds from tap to peak
+  const RISE = 1.8;                                                   // seconds from tap to peak
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -840,7 +840,10 @@
       const delay = a.createDelay(1), fb = a.createGain(), lp = a.createBiquadFilter(), wet = a.createGain();
       delay.delayTime.value = 0.33; fb.gain.value = 0.42; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = 0.4; out.gain.value = 0.9;
       out.connect(comp); out.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(wet); wet.connect(comp);
-      comp.connect(a.destination);
+      // A limiter that only catches the very top, so the explosion stays far louder than the build-up but never clips.
+      comp.threshold.value = -5; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = 0.001; comp.release.value = 0.2;
+      const master = a.createGain(); master.gain.value = 0.92;
+      comp.connect(master).connect(a.destination);
       return out;
     } catch { return null; }
   }
@@ -879,34 +882,76 @@
   }
 
   // Every voice glides up an octave while everything swells and opens up, then settles at the new pitch.
+  // A fast rush: every voice glides up an octave while a noise riser sweeps up, then it all explodes.
   function riseAudio(dur) {
     const a = actx, t = a.currentTime, end = t + dur;
-    const glide = (p, to, calmTo) => {
-      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(to, end);
-      if (calmTo) p.exponentialRampToValueAtTime(calmTo, end + 8);
+    // Start each glide from the ambience's resting value rather than reading it back.
+    const glide = (p, from, to, calmTo) => {
+      p.cancelScheduledValues(t); p.setValueAtTime(from, t); p.exponentialRampToValueAtTime(to, end);
+      if (calmTo) p.exponentialRampToValueAtTime(calmTo, end + 6);
     };
-    for (const o of [...amb.voices, ...amb.shimmer]) glide(o.frequency, o.frequency.value * 2);
-    glide(amb.g.gain, 0.26, 0.09);
-    glide(amb.sg.gain, 0.09, 0.03);
-    glide(amb.lp.frequency, 7000, 2000);
-    glide(amb.bp.frequency, 6500, 1600);
-    glide(amb.wg.gain, 0.07, 0.018);
-    bloom(end);
+    for (const o of [...amb.voices, ...amb.shimmer]) { const f = o.frequency.value; glide(o.frequency, f, f * 2); }
+    glide(amb.g.gain, 0.07, 0.13, 0.08);
+    glide(amb.sg.gain, 0.0001, 0.07, 0.025);
+    glide(amb.lp.frequency, 900, 9000, 2000);
+    glide(amb.bp.frequency, 1300, 7000, 1600);
+    glide(amb.wg.gain, 0.015, 0.06, 0.016);
+    // Riser: noise through a band-pass that sweeps up and gets louder until the hit.
+    const r = a.createBufferSource(), rbp = a.createBiquadFilter(), rg = a.createGain();
+    r.buffer = noiseBuf(dur + 0.2); rbp.type = 'bandpass'; rbp.Q.value = 2.5;
+    rbp.frequency.setValueAtTime(300, t); rbp.frequency.exponentialRampToValueAtTime(9000, end);
+    rg.gain.setValueAtTime(0.0001, t); rg.gain.exponentialRampToValueAtTime(0.25, end - 0.02); rg.gain.linearRampToValueAtTime(0, end + 0.03);
+    r.connect(rbp).connect(rg).connect(cBus); r.start(t); r.stop(end + 0.1);
+    explode(end);
   }
 
-  // The landing: a deep swell and a rush of air.
-  function bloom(when) {
-    const a = actx, o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(110, when); o.frequency.exponentialRampToValueAtTime(42, when + 1.2);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.5, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
-    o.connect(g).connect(cBus); o.start(when); o.stop(when + 2.3);
-    const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  const noiseBuf = (secs) => {
+    const a = actx, len = Math.ceil(a.sampleRate * secs), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const n = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain();
-    n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.6;
-    bp.frequency.setValueAtTime(5000, when); bp.frequency.exponentialRampToValueAtTime(350, when + 2.8);
-    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.22, when + 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, when + 3);
-    n.connect(bp).connect(ng).connect(cBus); n.start(when); n.stop(when + 3);
+    return buf;
+  };
+
+  // The explosion: sub boom + kick, a gritty roaring blast, a bright stab of the whole chord, then firework crackle.
+  function explode(when) {
+    const a = actx, out = cBus;
+    // sub boom
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = 'sine'; sub.frequency.setValueAtTime(160, when); sub.frequency.exponentialRampToValueAtTime(32, when + 1.6);
+    sg.gain.setValueAtTime(0.0001, when); sg.gain.exponentialRampToValueAtTime(1, when + 0.01); sg.gain.exponentialRampToValueAtTime(0.0001, when + 2.8);
+    sub.connect(sg).connect(out); sub.start(when); sub.stop(when + 2.9);
+    // kick punch
+    const k = a.createOscillator(), kg = a.createGain();
+    k.type = 'triangle'; k.frequency.setValueAtTime(240, when); k.frequency.exponentialRampToValueAtTime(50, when + 0.12);
+    kg.gain.setValueAtTime(0.9, when); kg.gain.exponentialRampToValueAtTime(0.0001, when + 0.35);
+    k.connect(kg).connect(out); k.start(when); k.stop(when + 0.4);
+    // roaring blast: distorted noise whose brightness falls away
+    const n = a.createBufferSource(), shaper = a.createWaveShaper(), lp = a.createBiquadFilter(), ng = a.createGain();
+    const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 4); }
+    shaper.curve = curve; n.buffer = noiseBuf(3.5); lp.type = 'lowpass'; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(12000, when); lp.frequency.exponentialRampToValueAtTime(180, when + 3);
+    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.55, when + 0.008); ng.gain.exponentialRampToValueAtTime(0.0001, when + 3.3);
+    n.connect(shaper).connect(lp).connect(ng).connect(out); n.start(when); n.stop(when + 3.5);
+    // bright stab of the risen chord
+    const cl = a.createBiquadFilter(), cg = a.createGain();
+    cl.type = 'lowpass'; cl.frequency.setValueAtTime(8000, when); cl.frequency.exponentialRampToValueAtTime(700, when + 1.8);
+    cg.gain.setValueAtTime(0.0001, when); cg.gain.exponentialRampToValueAtTime(0.22, when + 0.015); cg.gain.exponentialRampToValueAtTime(0.0001, when + 3);
+    cl.connect(cg).connect(out);
+    for (const m of [60, 67, 76, 83, 86, 91]) for (const c of [-9, 9]) {
+      const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = midiHz(m); o.detune.value = c;
+      o.connect(cl); o.start(when); o.stop(when + 3.1);
+    }
+    // firework crackle, scattered left and right
+    const cb = noiseBuf(0.06);
+    for (let i = 0; i < 70; i++) {
+      const at = when + 0.15 + Math.pow(Math.random(), 1.6) * 2.3;
+      const c = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+      c.buffer = cb; hp.type = 'highpass'; hp.frequency.value = 2500 + Math.random() * 5000;
+      const v = 0.05 + Math.random() * 0.18, len = 0.01 + Math.random() * 0.035;
+      g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      let node = c.connect(hp).connect(g);
+      if (a.createStereoPanner) { const pan = a.createStereoPanner(); pan.pan.value = Math.random() * 2 - 1; node = node.connect(pan); }
+      node.connect(out); c.start(at); c.stop(at + len + 0.02);
+    }
   }
 
   // ---- the sequence ----
@@ -959,7 +1004,7 @@
     setEnergy(1, RISE, 'in');
     if (amb) riseAudio(RISE);
     // Haptic pulses that come faster and faster toward the peak.
-    for (let at = 0, gap = 700; at < RISE * 1000 - 150; at += gap, gap = Math.max(110, gap * 0.82)) later(() => vibrate(12), at);
+    for (let at = 0, gap = 260; at < RISE * 1000 - 80; at += gap, gap = Math.max(60, gap * 0.8)) later(() => vibrate(12), at);
     later(peak, RISE * 1000);
   }
 
@@ -970,9 +1015,9 @@
     $('cFlash').classList.remove('go'); void $('cFlash').offsetWidth; $('cFlash').classList.add('go');
     if (!calm) { el.classList.add('shake'); later(() => el.classList.remove('shake'), 520); }
     const x = fx.w / 2, y = fx.h * 0.42;
-    spark(x, y, calm ? 60 : 280, 9);
+    spark(x, y, calm ? 80 : 420, 12);
     parts.push({ ring: true, x, y, r: 10, vr: 18, life: 1, decay: 0.014 }, { ring: true, x, y, r: 4, vr: 11, life: 1, decay: 0.011 });
-    energy = 1.5; setEnergy(0.35, 8, 'out');
+    energy = 1.8; setEnergy(0.35, 7, 'out');
     setBreath('Breathe out…'); later(() => startBreath(1), 4000);
     later(() => { phase = 'done'; $('cHint').textContent = 'Tap anywhere to continue'; el.classList.add('hint'); }, 2600);
   }
