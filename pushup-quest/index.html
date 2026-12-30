@@ -106,11 +106,6 @@
   #tapPad.pulse { transform: scale(.93); }
   #tapOverlay p { margin: 0; text-align: center; max-width: 340px; }
 
-  /* Quest */
-  .quest { display: flex; gap: 12px; align-items: center; }
-  .quest .icon { font-size: 30px; }
-  .quest.done { opacity: .65; }
-  .quest.done .qtitle::after { content: " ✓"; color: var(--good); }
   .qtitle { font-weight: 700; }
 
   /* Heatmap */
@@ -212,6 +207,56 @@
   .sp-orb.off .n { color: #8c86a8; }
   .sp-orb.off .xp { color: #8c86a8; border-color: #ffffff22; }
   .sp-orb.off .ring-hint { stroke: #ffffff30; }
+  /* ---------- Health dashboard (data pasted from an iPhone Shortcut) ---------- */
+  .h-range { display: flex; gap: 6px; margin: 4px 0 12px; }
+  .h-range button { height: 36px; padding: 0 14px; border-radius: 99px; background: var(--panel); color: var(--muted); font-weight: 700; font-size: 14px; }
+  .h-range button.on { background: var(--accent); color: #fff; }
+  .h-range .h-when { margin-left: auto; align-self: center; font-size: 13px; color: var(--muted); }
+  .h-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .h-tile { background: var(--panel); border-radius: 16px; padding: 12px; }
+  .h-tile.wide { grid-column: 1 / -1; }
+  .h-tile .lbl { font-size: 13px; color: var(--muted); }
+  .h-tile .val { font-size: 26px; font-weight: 800; line-height: 1.15; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+  .h-tile .sub { font-size: 12px; color: var(--muted); }
+  .h-tile .meter { height: 6px; border-radius: 99px; background: var(--panel2); overflow: hidden; margin-bottom: 6px; }
+  .h-tile .meter i { display: block; height: 100%; border-radius: 99px; background: #a46bff; }
+  .h-tile.met .meter i { background: linear-gradient(90deg, #a46bff, #e4d6ff); }
+  .h-chart { background: var(--panel); border-radius: 16px; padding: 12px 12px 8px; margin-bottom: 10px; }
+  .h-chart-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .h-chart-h b { font-size: 15px; }
+  .h-chart-h span { font-size: 12px; color: var(--muted); }
+  .h-plot { position: relative; height: 96px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid #ffffff22; }
+  .h-plot .b { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; outline: none; }
+  .h-plot .b i { display: block; width: 100%; background: #a46bff; border-radius: 4px 4px 0 0; min-height: 2px; }
+  .h-plot .b.none i { background: none; }
+  .h-plot .b:hover i, .h-plot .b:focus-visible i { background: #c7a6ff; }
+  .h-plot .b:focus-visible { box-shadow: inset 0 0 0 2px #e4d6ff; border-radius: 4px; }
+  .h-plot .b.dot { align-items: stretch; position: relative; }
+  .h-plot .b.dot i { position: absolute; left: 50%; width: 8px; height: 8px; min-height: 0; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--panel); }
+  .h-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed #e4d6ff88; pointer-events: none; }
+  .h-goal span { position: absolute; right: 0; top: -17px; font-size: 11px; color: #e4d6ff; background: var(--panel); padding: 0 4px; border-radius: 4px; }
+  .h-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .h-yr { position: absolute; left: 0; font-size: 11px; color: var(--muted); pointer-events: none; }
+  #hTip { position: fixed; z-index: 70; pointer-events: none; background: #1e1631; border: 1px solid #ffffff26; border-radius: 10px; padding: 6px 10px; font-size: 13px; box-shadow: 0 6px 20px #0008; }
+  #hTip b { display: block; font-size: 15px; }
+  #hTip span { color: var(--muted); font-size: 12px; }
+  .h-cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .h-cmp th, .h-cmp td { padding: 7px 4px; text-align: right; border-bottom: 1px solid #ffffff14; font-variant-numeric: tabular-nums; }
+  .h-cmp th:first-child, .h-cmp td:first-child { text-align: left; }
+  .h-cmp th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .h-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .h-table th, .h-table td { padding: 6px 3px; text-align: right; border-bottom: 1px solid #ffffff12; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .h-table th:first-child, .h-table td:first-child { text-align: left; }
+  .h-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  #hPaste { width: 100%; min-height: 92px; background: var(--panel2); color: var(--text); border: 1px solid #ffffff1a; border-radius: 12px; padding: 10px; font: 15px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }
+  #hPaste:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .h-msg { font-size: 14px; margin: 8px 0 0; min-height: 1.2em; }
+  .h-msg.ok { color: #c7a6ff; } .h-msg.err { color: var(--bad); }
+  details.h-how summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+  details.h-how ol { padding-left: 20px; margin: 8px 0 0; }
+  details.h-how li { margin-bottom: 10px; line-height: 1.45; }
+  details.h-how code { background: var(--panel2); padding: 1px 5px; border-radius: 6px; font-size: 13px; }
+  details.h-how pre { background: var(--panel2); padding: 10px; border-radius: 10px; font-size: 13px; overflow-x: auto; margin: 6px 0; }
   /* ---------- Compact Today screen: slim header + grid of tappable tiles ---------- */
   .top { display: flex; gap: 14px; align-items: center; padding: 14px; }
   .mini-ring { position: relative; width: 100px; height: 100px; flex: none; }
@@ -359,17 +404,6 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="quest" id="quest">
-        <div class="icon" id="questIcon">🎯</div>
-        <div>
-          <div class="muted small">DAILY SIDE QUEST</div>
-          <div class="qtitle" id="questTitle">…</div>
-          <div class="muted small" id="questDesc"></div>
-        </div>
-      </div>
-    </div>
-
     <div class="card muted small" id="motto" style="text-align:center;font-style:italic"></div>
   </section>
 
@@ -414,6 +448,63 @@
     <div id="badges"></div>
   </section>
 
+  <!-- HEALTH -->
+  <section id="view-health" class="hidden">
+    <div class="h-range" id="hRangeRow" role="group" aria-label="Date range">
+      <button type="button" data-r="7" class="on">7 days</button>
+      <button type="button" data-r="30">30 days</button>
+      <span class="h-when" id="hWhen"></span>
+    </div>
+    <div id="hEmpty" class="card hidden">
+      <h3>Your health dashboard</h3>
+      <p class="muted small">Steps, active calories, exercise minutes, sleep and resting heart rate from Apple Health show up here. Set up the iPhone Shortcut below, run it, then paste what it copies.</p>
+    </div>
+    <div class="h-tiles" id="hTiles"></div>
+    <div id="hCharts"></div>
+    <div class="card" id="hCmpCard">
+      <h3>Finished-everything days vs other days</h3>
+      <div id="hCmp"></div>
+    </div>
+    <div class="card" id="hTableCard">
+      <details>
+        <summary style="cursor:pointer;font-weight:700">Show as table</summary>
+        <div style="overflow-x:auto"><table class="h-table" id="hTable"></table></div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Add Health data</h3>
+      <textarea id="hPaste" placeholder="Paste the text the Fitly Health Shortcut copied" aria-label="Health data from the Shortcut"></textarea>
+      <button class="btn wide" id="hAdd" style="font-size:16px;margin-top:10px">Add to Fitly</button>
+      <p class="h-msg" id="hMsg" role="status"></p>
+    </div>
+    <div class="card">
+      <details class="h-how">
+        <summary>Set up the iPhone Shortcut (about 5 minutes)</summary>
+        <ol>
+          <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name the shortcut <b>Fitly Health</b>.</li>
+          <li><b>Steps:</b> add <b>Find Health Samples</b>. Set <b>Type</b> to <code>Steps</code>, add the filter <b>Start Date is Today</b>, and set <b>Group By</b> to <code>Day</code>.</li>
+          <li><b>Active calories:</b> add another <b>Find Health Samples</b> the same way with Type <code>Active Energy</code>.</li>
+          <li><b>Exercise:</b> another one with Type <code>Exercise Minutes</code> (it may be called <i>Apple Exercise Time</i>).</li>
+          <li><b>Resting heart rate:</b> another with Type <code>Resting Heart Rate</code>, filter <b>Start Date is Today</b>, <b>Sort by</b> Start Date, <b>Order</b> Latest First, <b>Limit</b> 1. No Group By.</li>
+          <li><b>Sleep:</b> another with Type <code>Sleep Analysis</code>, filter <b>Start Date is in the last 1 days</b>, and filters <b>Value is not In Bed</b> and <b>Value is not Awake</b> (set it to match <b>All</b> filters). Then add <b>Get Details of Health Samples</b> → <code>Duration</code>, then <b>Calculate Statistics</b> → <code>Sum</code>.</li>
+          <li>Add a <b>Text</b> action and type this, inserting each result where shown (tap the blue variable and pick <b>Value</b> for the first four):
+<pre>FITLY HEALTH
+date: [Current Date]
+steps: [Health Samples (Steps)]
+active: [Health Samples (Active Energy)]
+exercise: [Health Samples (Exercise)]
+rhr: [Health Samples (Resting HR)]
+sleep: [Statistics]</pre>
+            For <b>Current Date</b>, tap it, choose <b>Custom</b> date format and enter <code>yyyy-MM-dd</code>.</li>
+          <li>Add <b>Copy to Clipboard</b>. Optionally add <b>Open URLs</b> with your Fitly link so it opens Fitly for you.</li>
+          <li>Run it once: iPhone asks for permission to read each Health type. Allow them all. Then open this screen and paste into the box above.</li>
+          <li>Optional: in the Shortcuts app's <b>Automation</b> tab, create a <b>Time of Day</b> automation for the evening that runs <b>Fitly Health</b>, so the text is ready to paste.</li>
+        </ol>
+        <p class="muted small">Labels can differ a little between iOS versions. Fitly reads numbers in many formats (for example <code>8,123</code>, <code>512 kcal</code>, <code>7 hr 12 min</code> or sleep in seconds), and you can paste several days at once, each starting with its own <code>date:</code> line.</p>
+      </details>
+    </div>
+  </section>
+
   <!-- SETTINGS -->
   <section id="view-settings" class="hidden">
     <div class="card">
@@ -431,6 +522,14 @@
       <p class="muted small">Changing this only affects today and future days.</p>
     </div>
     <div class="card">
+      <h3>Health goals</h3>
+      <label class="set">Steps per day <input type="number" id="hgSteps" min="0" max="100000"></label>
+      <label class="set">Active calories per day <input type="number" id="hgActive" min="0" max="5000"></label>
+      <label class="set">Exercise minutes per day <input type="number" id="hgExercise" min="0" max="600"></label>
+      <label class="set">Sleep hours per night <input type="number" id="hgSleep" min="0" max="14" step="0.5"></label>
+      <p class="muted small">Used on the Health screen. Set one to 0 to hide its goal line.</p>
+    </div>
+    <div class="card">
       <h3>How to play</h3>
       <ul class="muted small" style="padding-left:18px">
         <li><b>Every day:</b> tap the button on each card after your pushups, crunches and deep squats.</li>
@@ -439,7 +538,6 @@
         <li>A day counts toward your <svg class="ss" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21.5 L11 13" stroke="#8446CE" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M6.5 22.5 L12.5 16" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M1.5 17.5 L8 11.5" stroke="#a46bff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><polygon points="16.0,2.3 17.5,6.4 21.9,6.6 18.5,9.3 19.6,13.5 16.0,11.1 12.4,13.5 13.5,9.3 10.1,6.6 14.5,6.4" fill="#fff" stroke="#c7a6ff" stroke-width="1.2" stroke-linejoin="round"/></svg> streak when everything on that day's list is done.</li>
         <li><b>Streak goal:</b> set how many days in a row you're aiming for in Settings. Badges on the Badges page mark each streak milestone.</li>
         <li>Every <b>7-day streak</b> earns a 🧊 <b>streak freeze</b> (max 3). A freeze automatically saves your streak if you miss a day.</li>
-        <li>The <b>daily side quest</b> is an optional extra challenge.</li>
       </ul>
     </div>
     <div class="card">
@@ -477,6 +575,7 @@
 <nav>
   <button data-view="today" class="active"><span>💪</span>Today</button>
   <button data-view="progress"><span>📈</span>Progress</button>
+  <button data-view="health"><span>❤️</span>Health</button>
   <button data-view="badges"><span>🏆</span>Badges</button>
   <button data-view="settings"><span>⚙️</span>Settings</button>
 </nav>
@@ -496,7 +595,8 @@
 
   // ---------- State ----------
   // days: { 'YYYY-MM-DD': { g: pushup goal, sets: [{ n, t }], sg: crunch goal, su: [{ n, t }], qg: squat goal, sq: [{ n, t }], ws: [t] (optional water scoops), nd: neck day?, neck: { exerciseId: [t, t] } } }
-  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, scoopOn: true, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], streakGoal: 30 });
+  const H_GOALS_DEFAULT = { steps: 10000, active: 500, exercise: 30, sleep: 8 };
+  const defaults = () => ({ goal: 20, suGoal: 50, sqGoal: 20, scoopOn: true, neckOn: true, neckAnchor: todayKey(), sound: true, vibe: true, notif: false, days: {}, seenBadges: [], streakGoal: 30, health: {}, hGoals: { ...H_GOALS_DEFAULT } });
   let S;
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = defaults(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -548,30 +648,6 @@
   const dayFrac = (k) => { const t = tasksFor(k); return t.reduce((a, x) => a + x.f, 0) / t.length; };
   const dayActive = (k) => { const d = S.days[k]; return !!d && ((d.sets || []).length > 0 || (d.su || []).length > 0 || (d.sq || []).length > 0 || (d.ws || []).length > 0 || neckSets(k) > 0); };
 
-  // ---------- Daily side quests (deterministic per date) ----------
-  const QUESTS = [
-    { icon: '🌅', title: 'Early Riser', desc: 'Do your pushups before 9 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 9) },
-    { icon: '⏱️', title: 'Before Lunch', desc: 'Finish your pushups before noon.', check: (d) => cumulativeHitBefore(d, 12) },
-    { icon: '🥪', title: 'Lunch Break', desc: 'Do your pushups between noon and 2 PM.', check: (d) => d.sets.some((s) => { const h = new Date(s.t).getHours(); return h >= 12 && h < 14; }) },
-    { icon: '🌙', title: 'Night Shift', desc: 'Do a pushup set after 8 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() >= 20) },
-    { icon: '🚀', title: 'Double Down', desc: 'Do a bonus second pushup set.', check: (d) => d.sets.length >= 2 },
-    { icon: '🧱', title: 'Hat Trick', desc: 'Do three pushup sets today.', check: (d) => d.sets.length >= 3 },
-    { icon: '🌗', title: 'Bookends', desc: 'Pushups before noon and again after 6 PM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 12) && d.sets.some((s) => new Date(s.t).getHours() >= 18) },
-    { icon: '⚡', title: 'First Thing', desc: 'Do your pushups before 8 AM.', check: (d) => d.sets.some((s) => new Date(s.t).getHours() < 8) },
-  ];
-  function cumulativeHitBefore(d, hour) {
-    let sum = 0;
-    for (const s of [...d.sets].sort((a, b) => a.t - b.t)) {
-      if (new Date(s.t).getHours() >= hour) break;
-      sum += s.n;
-    }
-    return sum >= d.g;
-  }
-  const questFor = (k) => {
-    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return QUESTS[h % QUESTS.length];
-  };
-  const questDone = (k) => { const d = S.days[k]; if (!d || !d.sets.length) return false; return !!questFor(k).check(d, dayReps(k)); };
 
   // ---------- Derived game state (fully recomputed from history, so undo is always safe) ----------
   function compute() {
@@ -634,7 +710,6 @@
     { id: 'early', e: '🌅', n: 'Early Bird', d: 'Log a set before 7 AM', test: () => allSets().some((s) => new Date(s.t).getHours() < 7) },
     { id: 'owl', e: '🦉', n: 'Night Owl', d: 'Log a set after 10 PM', test: () => allSets().some((s) => new Date(s.t).getHours() >= 22) },
     { id: 'frz', e: '🧊', n: 'Saved!', d: 'A freeze rescued your streak', test: (r) => r.used >= 1 },
-    { id: 'quest10', e: '🗺️', n: 'Adventurer', d: 'Complete 10 side quests', test: () => Object.keys(S.days).filter(questDone).length >= 10 },
   ];
 
   // Space names and the celestial body each badge is drawn as. Ids and unlock rules above stay the same.
@@ -644,7 +719,6 @@
     early:   { e: '🌅', n: 'Sunrise',       t: 'sun',       c: ['#fff7d6', '#ffc23d', '#ff7a1a'] },
     owl:     { e: '🌑', n: 'Dark Side',     t: 'moon',      c: ['#a49cc9', '#4a4470', '#141128'] },
     frz:     { e: '🧊', n: 'Ice Giant',     t: 'bands',     c: ['#e6fbff', '#6cc8ff', '#1f4fa8'] },
-    quest10: { e: '🔭', n: 'Explorer',      t: 'galaxy',    c: ['#ffffff', '#c7a6ff', '#8446CE'] },
     s3:      { e: '☄️', n: 'Ignition',      t: 'comet',     c: ['#ffffff', '#ff9ad1', '#8446CE'] },
     s7:      { e: '🌕', n: 'Moonshot',      t: 'moon',      c: ['#fffbe8', '#e3d9b8', '#7d7558'] },
     s14:     { e: '🔴', n: 'Red Planet',    t: 'planet',    c: ['#ffc9a8', '#e0592e', '#5e170a'] },
@@ -797,7 +871,7 @@
   let celebrating = false, phase = 'idle', toastQueue = [], timers = [], breathTimer = 0, raf = 0;
   let cBus = null, cNodes = [], amb = null, parts = [], stars = [], auroraPhase = 0, lastFrame = 0;
   let energy = 0, eFrom = 0, eTo = 0, eT0 = 0, eDur = 1, eEase = 'out';
-  const RISE = 6.5;                                                   // seconds from tap to peak
+  const RISE = 1.8;                                                   // seconds from tap to peak
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -883,7 +957,10 @@
       const delay = a.createDelay(1), fb = a.createGain(), lp = a.createBiquadFilter(), wet = a.createGain();
       delay.delayTime.value = 0.33; fb.gain.value = 0.42; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = 0.4; out.gain.value = 0.9;
       out.connect(comp); out.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(wet); wet.connect(comp);
-      comp.connect(a.destination);
+      // A limiter that only catches the very top, so the explosion stays far louder than the build-up but never clips.
+      comp.threshold.value = -5; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = 0.001; comp.release.value = 0.2;
+      const master = a.createGain(); master.gain.value = 0.92;
+      comp.connect(master).connect(a.destination);
       return out;
     } catch { return null; }
   }
@@ -922,34 +999,76 @@
   }
 
   // Every voice glides up an octave while everything swells and opens up, then settles at the new pitch.
+  // A fast rush: every voice glides up an octave while a noise riser sweeps up, then it all explodes.
   function riseAudio(dur) {
     const a = actx, t = a.currentTime, end = t + dur;
-    const glide = (p, to, calmTo) => {
-      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(to, end);
-      if (calmTo) p.exponentialRampToValueAtTime(calmTo, end + 8);
+    // Start each glide from the ambience's resting value rather than reading it back.
+    const glide = (p, from, to, calmTo) => {
+      p.cancelScheduledValues(t); p.setValueAtTime(from, t); p.exponentialRampToValueAtTime(to, end);
+      if (calmTo) p.exponentialRampToValueAtTime(calmTo, end + 6);
     };
-    for (const o of [...amb.voices, ...amb.shimmer]) glide(o.frequency, o.frequency.value * 2);
-    glide(amb.g.gain, 0.26, 0.09);
-    glide(amb.sg.gain, 0.09, 0.03);
-    glide(amb.lp.frequency, 7000, 2000);
-    glide(amb.bp.frequency, 6500, 1600);
-    glide(amb.wg.gain, 0.07, 0.018);
-    bloom(end);
+    for (const o of [...amb.voices, ...amb.shimmer]) { const f = o.frequency.value; glide(o.frequency, f, f * 2); }
+    glide(amb.g.gain, 0.07, 0.13, 0.08);
+    glide(amb.sg.gain, 0.0001, 0.07, 0.025);
+    glide(amb.lp.frequency, 900, 9000, 2000);
+    glide(amb.bp.frequency, 1300, 7000, 1600);
+    glide(amb.wg.gain, 0.015, 0.06, 0.016);
+    // Riser: noise through a band-pass that sweeps up and gets louder until the hit.
+    const r = a.createBufferSource(), rbp = a.createBiquadFilter(), rg = a.createGain();
+    r.buffer = noiseBuf(dur + 0.2); rbp.type = 'bandpass'; rbp.Q.value = 2.5;
+    rbp.frequency.setValueAtTime(300, t); rbp.frequency.exponentialRampToValueAtTime(9000, end);
+    rg.gain.setValueAtTime(0.0001, t); rg.gain.exponentialRampToValueAtTime(0.25, end - 0.02); rg.gain.linearRampToValueAtTime(0, end + 0.03);
+    r.connect(rbp).connect(rg).connect(cBus); r.start(t); r.stop(end + 0.1);
+    explode(end);
   }
 
-  // The landing: a deep swell and a rush of air.
-  function bloom(when) {
-    const a = actx, o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(110, when); o.frequency.exponentialRampToValueAtTime(42, when + 1.2);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.5, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
-    o.connect(g).connect(cBus); o.start(when); o.stop(when + 2.3);
-    const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  const noiseBuf = (secs) => {
+    const a = actx, len = Math.ceil(a.sampleRate * secs), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const n = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain();
-    n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.6;
-    bp.frequency.setValueAtTime(5000, when); bp.frequency.exponentialRampToValueAtTime(350, when + 2.8);
-    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.22, when + 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, when + 3);
-    n.connect(bp).connect(ng).connect(cBus); n.start(when); n.stop(when + 3);
+    return buf;
+  };
+
+  // The explosion: sub boom + kick, a gritty roaring blast, a bright stab of the whole chord, then firework crackle.
+  function explode(when) {
+    const a = actx, out = cBus;
+    // sub boom
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = 'sine'; sub.frequency.setValueAtTime(160, when); sub.frequency.exponentialRampToValueAtTime(32, when + 1.6);
+    sg.gain.setValueAtTime(0.0001, when); sg.gain.exponentialRampToValueAtTime(1, when + 0.01); sg.gain.exponentialRampToValueAtTime(0.0001, when + 2.8);
+    sub.connect(sg).connect(out); sub.start(when); sub.stop(when + 2.9);
+    // kick punch
+    const k = a.createOscillator(), kg = a.createGain();
+    k.type = 'triangle'; k.frequency.setValueAtTime(240, when); k.frequency.exponentialRampToValueAtTime(50, when + 0.12);
+    kg.gain.setValueAtTime(0.9, when); kg.gain.exponentialRampToValueAtTime(0.0001, when + 0.35);
+    k.connect(kg).connect(out); k.start(when); k.stop(when + 0.4);
+    // roaring blast: distorted noise whose brightness falls away
+    const n = a.createBufferSource(), shaper = a.createWaveShaper(), lp = a.createBiquadFilter(), ng = a.createGain();
+    const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 4); }
+    shaper.curve = curve; n.buffer = noiseBuf(3.5); lp.type = 'lowpass'; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(12000, when); lp.frequency.exponentialRampToValueAtTime(180, when + 3);
+    ng.gain.setValueAtTime(0.0001, when); ng.gain.exponentialRampToValueAtTime(0.55, when + 0.008); ng.gain.exponentialRampToValueAtTime(0.0001, when + 3.3);
+    n.connect(shaper).connect(lp).connect(ng).connect(out); n.start(when); n.stop(when + 3.5);
+    // bright stab of the risen chord
+    const cl = a.createBiquadFilter(), cg = a.createGain();
+    cl.type = 'lowpass'; cl.frequency.setValueAtTime(8000, when); cl.frequency.exponentialRampToValueAtTime(700, when + 1.8);
+    cg.gain.setValueAtTime(0.0001, when); cg.gain.exponentialRampToValueAtTime(0.22, when + 0.015); cg.gain.exponentialRampToValueAtTime(0.0001, when + 3);
+    cl.connect(cg).connect(out);
+    for (const m of [60, 67, 76, 83, 86, 91]) for (const c of [-9, 9]) {
+      const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = midiHz(m); o.detune.value = c;
+      o.connect(cl); o.start(when); o.stop(when + 3.1);
+    }
+    // firework crackle, scattered left and right
+    const cb = noiseBuf(0.06);
+    for (let i = 0; i < 70; i++) {
+      const at = when + 0.15 + Math.pow(Math.random(), 1.6) * 2.3;
+      const c = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+      c.buffer = cb; hp.type = 'highpass'; hp.frequency.value = 2500 + Math.random() * 5000;
+      const v = 0.05 + Math.random() * 0.18, len = 0.01 + Math.random() * 0.035;
+      g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      let node = c.connect(hp).connect(g);
+      if (a.createStereoPanner) { const pan = a.createStereoPanner(); pan.pan.value = Math.random() * 2 - 1; node = node.connect(pan); }
+      node.connect(out); c.start(at); c.stop(at + len + 0.02);
+    }
   }
 
   // ---- the sequence ----
@@ -1002,7 +1121,7 @@
     setEnergy(1, RISE, 'in');
     if (amb) riseAudio(RISE);
     // Haptic pulses that come faster and faster toward the peak.
-    for (let at = 0, gap = 700; at < RISE * 1000 - 150; at += gap, gap = Math.max(110, gap * 0.82)) later(() => vibrate(12), at);
+    for (let at = 0, gap = 260; at < RISE * 1000 - 80; at += gap, gap = Math.max(60, gap * 0.8)) later(() => vibrate(12), at);
     later(peak, RISE * 1000);
   }
 
@@ -1013,9 +1132,9 @@
     $('cFlash').classList.remove('go'); void $('cFlash').offsetWidth; $('cFlash').classList.add('go');
     if (!calm) { el.classList.add('shake'); later(() => el.classList.remove('shake'), 520); }
     const x = fx.w / 2, y = fx.h * 0.42;
-    spark(x, y, calm ? 60 : 280, 9);
+    spark(x, y, calm ? 80 : 420, 12);
     parts.push({ ring: true, x, y, r: 10, vr: 18, life: 1, decay: 0.014 }, { ring: true, x, y, r: 4, vr: 11, life: 1, decay: 0.011 });
-    energy = 1.5; setEnergy(0.35, 8, 'out');
+    energy = 1.8; setEnergy(0.35, 7, 'out');
     setBreath('Breathe out…'); later(() => startBreath(1), 4000);
     later(() => { phase = 'done'; $('cHint').textContent = 'Tap anywhere to continue'; el.classList.add('hint'); }, 2600);
   }
@@ -1054,7 +1173,7 @@
   // Runs one change to today's log, then celebrates whatever it unlocked.
   function act(evt, change) {
     const k = todayKey(), before = compute();
-    const wasComplete = dayComplete(k), wasQuest = questDone(k), neckBefore = neckSets(k);
+    const wasComplete = dayComplete(k), neckBefore = neckSets(k);
     const wasDone = Object.fromEntries(tasksFor(k).map((t) => [t.id, t.done]));
     change(ensureDay(k));
     touch(); save();
@@ -1070,7 +1189,6 @@
     } else {
       for (const t of tasksFor(k)) if (t.done && !wasDone[t.id]) { toast(`✅ ${cap(t.name)} done!`, true); fanfare(); }
     }
-    if (!wasQuest && questDone(k)) setTimeout(() => toast('🗺️ Side quest complete!', true), 500);
     render(after, true);
   }
 
@@ -1189,11 +1307,6 @@
       return `<div class="neck-cell" title="${x.c}"><span>${x.n}</span><div class="pills">${pills}</div></div>`;
     }).join('');
 
-    // quest
-    const q = questFor(k);
-    $('questIcon').textContent = q.icon; $('questTitle').textContent = q.title; $('questDesc').textContent = q.desc;
-    $('quest').classList.toggle('done', questDone(k));
-
     // motto
     const dayNum = Math.floor(parseKey(k).getTime() / 864e5);
     $('motto').textContent = '“' + MOTTOS[dayNum % MOTTOS.length] + '”';
@@ -1236,6 +1349,8 @@
       ? items.map((s) => `<li><span>${new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${s.txt}</b></li>`).join('')
       : '<li class="muted">Nothing logged yet today.</li>';
 
+    renderHealth();
+
     // badges: a galaxy map, one card per world
     const have = new Set((r.badges || []).map((b) => b.id));
     const byId = Object.fromEntries(BADGES.map((b) => [b.id, b]));
@@ -1259,6 +1374,161 @@
   }
 
   $('spStar').setAttribute('points', starPts(32, 32, 30, 13));
+
+
+  // ---------- Health dashboard ----------
+  // Data comes from an iPhone Shortcut that reads Apple Health and copies a few "key: value" lines,
+  // which the person pastes here. Stored per day in S.health, so it syncs and exports with the rest.
+  const H_GOALS = { steps: 10000, active: 500, exercise: 30, sleep: 8 };
+  const HM = [
+    { id: 'steps', n: 'Steps', fmt: (v) => Math.round(v).toLocaleString(), short: (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : Math.round(v) + '' },
+    { id: 'active', n: 'Active calories', fmt: (v) => Math.round(v).toLocaleString() + ' kcal', short: (v) => Math.round(v) + '' },
+    { id: 'exercise', n: 'Exercise', fmt: (v) => Math.round(v) + ' min', short: (v) => Math.round(v) + '' },
+    { id: 'sleep', n: 'Sleep', fmt: (v) => { const m = Math.round(v * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }, short: (v) => v.toFixed(1) + 'h' },
+    { id: 'rhr', n: 'Resting heart rate', fmt: (v) => Math.round(v) + ' bpm', short: (v) => Math.round(v) + '' },
+  ];
+  const hGoal = (id) => { const g = (S.hGoals || {})[id]; return g === undefined ? H_GOALS[id] : g; };
+  let hRange = 7;
+
+  // "8,123" / "8 123" / "512.4 kcal" / "512,4" → number
+  function hNum(str) {
+    let t = String(str).replace(/(\d)[\s\u00a0\u202f](?=\d{3}\b)/g, '$1');
+    const m = t.match(/-?\d[\d.,]*/); if (!m) return null;
+    let x = m[0];
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.replace(/,/g, '');
+    else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x)) x = x.replace(/\./g, '').replace(',', '.');
+    else x = x.replace(',', '.');
+    const v = parseFloat(x); return isFinite(v) ? v : null;
+  }
+  // Sleep: "7 hr 12 min", "7h 12m", "7:12", or a bare number of seconds / minutes / hours → hours
+  function hSleep(str) {
+    const t = String(str).toLowerCase();
+    const hm = t.match(/(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?\b[\s,]*(?:and\s+)?(?:(\d+)\s*m)?/);
+    if (hm) return parseFloat(hm[1].replace(',', '.')) + (hm[2] ? +hm[2] / 60 : 0);
+    const mOnly = t.match(/^(\d+(?:[.,]\d+)?)\s*m(?:in(?:utes?)?)?\b/); if (mOnly) return parseFloat(mOnly[1].replace(',', '.')) / 60;
+    const colon = t.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/); if (colon) return +colon[1] + +colon[2] / 60;
+    const v = hNum(t); if (v === null) return null;
+    return v > 1000 ? v / 3600 : v > 24 ? v / 60 : v;
+  }
+  const H_KEYS = { steps: 'steps', step: 'steps', active: 'active', 'active energy': 'active', calories: 'active', exercise: 'exercise', 'exercise minutes': 'exercise',
+    rhr: 'rhr', 'resting heart rate': 'rhr', 'resting hr': 'rhr', sleep: 'sleep' };
+  function parseHealth(text) {
+    const out = []; let cur = null;
+    for (const raw of String(text).split(/\r?\n/)) {
+      const m = raw.match(/^\s*([a-z][a-z ]*?)\s*[:=]\s*(.+?)\s*$/i); if (!m) continue;
+      const key = m[1].toLowerCase(), val = m[2];
+      if (key === 'date') {
+        const d = val.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+        cur = d ? { date: `${d[1]}-${d[2].padStart(2, '0')}-${d[3].padStart(2, '0')}` } : null;
+        if (cur) out.push(cur); continue;
+      }
+      const id = H_KEYS[key]; if (!id) continue;
+      if (!cur) { cur = { date: todayKey() }; out.push(cur); }
+      let v = id === 'sleep' ? hSleep(val) : hNum(val);
+      if (v === null || v < 0) continue;
+      if (id === 'exercise' && v > 600) v = v / 60;            // seconds → minutes
+      if (id === 'active' && /\bkj\b/i.test(val)) v = v / 4.184;  // kilojoules → kcal
+      cur[id] = v;
+    }
+    return out.filter((r) => HM.some((x) => r[x.id] !== undefined));
+  }
+
+  function renderHealth() {
+    const H = S.health || {}, k = todayKey(), keys = Object.keys(H).sort();
+    document.querySelectorAll('.h-range button').forEach((b) => b.classList.toggle('on', +b.dataset.r === hRange));
+    const has = keys.length > 0;
+    $('hEmpty').classList.toggle('hidden', has);
+    for (const id of ['hTiles', 'hCharts', 'hCmpCard', 'hTableCard', 'hRangeRow']) $(id).classList.toggle('hidden', !has);
+    $('hWhen').textContent = has ? (H[k] ? 'Synced today' : `Last synced ${parseKey(keys[keys.length - 1]).toLocaleDateString([], { month: 'short', day: 'numeric' })}`) : '';
+    const days = Array.from({ length: hRange }, (_, i) => dkey(addDays(parseKey(k), i - hRange + 1)));
+    const label = (dk) => dk === k ? 'Today' : parseKey(dk).toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+    // tiles: the latest synced day
+    const lastK = keys[keys.length - 1], last = H[lastK] || {};
+    const avg = (id, list) => { const v = list.map((d) => H[d]?.[id]).filter((x) => x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const last30 = Array.from({ length: 30 }, (_, i) => dkey(addDays(parseKey(k), i - 29)));
+    $('hTiles').innerHTML = HM.map((x) => {
+      const v = last[x.id], g = hGoal(x.id), wide = x.id === 'rhr';
+      if (v === undefined) return `<div class="h-tile${wide ? ' wide' : ''}"><div class="lbl">${x.n}</div><div class="val">–</div><div class="sub">Not in the last sync</div></div>`;
+      if (x.id === 'rhr') { const a = avg('rhr', last30); return `<div class="h-tile wide"><div class="lbl">${x.n}</div><div class="val">${x.fmt(v)}</div><div class="sub">${a !== null ? `30-day average ${x.fmt(a)}` : ''}</div></div>`; }
+      const pct = g ? Math.min(100, 100 * v / g) : 0;
+      return `<div class="h-tile${g && v >= g ? ' met' : ''}"><div class="lbl">${x.n}</div><div class="val">${x.fmt(v)}</div>${g ? `<div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub">${v >= g ? '✓ Goal met · ' : ''}goal ${x.fmt(g)}</div>` : ''}</div>`;
+    }).join('');
+
+    // charts: one per metric over the chosen range
+    $('hCharts').innerHTML = HM.map((x) => {
+      const vals = days.map((d) => H[d]?.[x.id]), got = vals.filter((v) => v !== undefined), g = hGoal(x.id);
+      const a = got.length ? got.reduce((s2, v) => s2 + v, 0) / got.length : null;
+      let plot;
+      if (x.id === 'rhr') {
+        // Heart rate varies a few bpm, so it is drawn as dots on a zoomed scale rather than bars from zero.
+        const lo = got.length ? Math.min(...got) - 3 : 50, hi = got.length ? Math.max(...got) + 3 : 70;
+        plot = vals.map((v, i) => `<div class="b dot${v === undefined ? ' none' : ''}" tabindex="0" data-m="${x.id}" data-i="${i}">${v === undefined ? '' : `<i style="top:${(100 - 100 * (v - lo) / (hi - lo)).toFixed(1)}%"></i>`}</div>`).join('')
+          + `<span class="h-yr" style="top:-2px">${Math.round(hi)}</span><span class="h-yr" style="bottom:2px">${Math.round(lo)}</span>`;
+      } else {
+        const top = Math.max(g || 0, ...got, 1) * 1.08;
+        plot = vals.map((v, i) => `<div class="b${v === undefined ? ' none' : ''}" tabindex="0" data-m="${x.id}" data-i="${i}"><i style="height:${v === undefined ? 0 : Math.max(2, 100 * v / top).toFixed(1)}%"></i></div>`).join('')
+          + (g ? `<div class="h-goal" style="bottom:${(100 * g / top).toFixed(1)}%"><span>goal ${x.short(g)}</span></div>` : '');
+      }
+      return `<div class="h-chart"><div class="h-chart-h"><b>${x.n}</b><span>${a === null ? 'no data in range' : `avg ${x.fmt(a)}`}</span></div>
+        <div class="h-plot">${plot}</div><div class="h-axis"><span>${label(days[0])}</span><span>${label(days[days.length - 1])}</span></div></div>`;
+    }).join('');
+    $('hCharts').dataset.days = days.join(',');
+
+    // finished-everything days vs other days (all synced days, today only once it is finished)
+    const done = keys.filter((d) => dayComplete(d)), other = keys.filter((d) => !dayComplete(d) && d !== k);
+    if (done.length >= 2 && other.length >= 2) {
+      $('hCmp').innerHTML = `<table class="h-cmp"><thead><tr><th></th><th>Finished days (${done.length})</th><th>Other days (${other.length})</th></tr></thead><tbody>${
+        HM.map((x) => { const a1 = avg(x.id, done), a2 = avg(x.id, other); return `<tr><td>${x.n}</td><td>${a1 === null ? '–' : x.fmt(a1)}</td><td>${a2 === null ? '–' : x.fmt(a2)}</td></tr>`; }).join('')}</tbody></table>`;
+    } else {
+      $('hCmp').innerHTML = '<p class="muted small" style="margin:0">Appears once you have Health data for at least two days you finished everything in Fitly and two days you didn\'t.</p>';
+    }
+
+    // table view: every value in the range, newest first
+    $('hTable').innerHTML = `<thead><tr><th>Day</th>${HM.map((x) => `<th>${x.id === 'rhr' ? 'Rest HR' : x.id === 'active' ? 'Active' : x.n}</th>`).join('')}</tr></thead><tbody>${
+      [...days].reverse().map((d) => `<tr><td>${label(d)}</td>${HM.map((x) => `<td>${H[d]?.[x.id] === undefined ? '–' : x.fmt(H[d][x.id])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  }
+
+  // one tooltip for every bar and dot: hover, touch or keyboard focus
+  const hTip = document.createElement('div'); hTip.id = 'hTip'; hTip.className = 'hidden'; document.body.appendChild(hTip);
+  function hShow(el) {
+    const x = HM.find((m) => m.id === el.dataset.m), d = $('hCharts').dataset.days.split(',')[+el.dataset.i], v = (S.health || {})[d]?.[x.id];
+    hTip.textContent = '';
+    const b = document.createElement('b'); b.textContent = v === undefined ? 'No data' : x.fmt(v);
+    const sp = document.createElement('span'); sp.textContent = `${x.n} · ${d === todayKey() ? 'Today' : parseKey(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
+    hTip.append(b, sp); hTip.classList.remove('hidden');
+    const r = el.getBoundingClientRect(), w = hTip.offsetWidth;
+    hTip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    hTip.style.top = Math.max(8, r.top - hTip.offsetHeight - 8) + 'px';
+  }
+  const hHide = () => hTip.classList.add('hidden');
+  $('hCharts').addEventListener('pointerover', (e) => { const el = e.target.closest('.b'); if (el) hShow(el); });
+  $('hCharts').addEventListener('pointerleave', hHide);
+  $('hCharts').addEventListener('focusin', (e) => { const el = e.target.closest('.b'); if (el) hShow(el); });
+  $('hCharts').addEventListener('focusout', hHide);
+  addEventListener('scroll', hHide, { passive: true });
+
+  document.querySelectorAll('.h-range button').forEach((b) => { b.onclick = () => { hRange = +b.dataset.r; renderHealth(); }; });
+  $('hAdd').onclick = () => {
+    const rows = parseHealth($('hPaste').value), msg = $('hMsg');
+    if (!rows.length) { msg.className = 'h-msg err'; msg.textContent = "Couldn't find any Health numbers in that text. It should have lines like \"steps: 8123\"."; return; }
+    S.health = S.health || {};
+    for (const r of rows) { const { date, ...vals } = r; S.health[date] = Object.assign(S.health[date] || {}, vals, { t: Date.now() }); }
+    touch(); save(); renderHealth();
+    const r0 = rows[rows.length - 1];
+    msg.className = 'h-msg ok';
+    msg.textContent = rows.length > 1 ? `✓ Added ${rows.length} days of Health data.` : `✓ Added ${r0.date === todayKey() ? 'today' : r0.date}: ${HM.filter((x) => r0[x.id] !== undefined).map((x) => x.fmt(r0[x.id])).join(' · ')}`;
+    $('hPaste').value = '';
+  };
+
+  // health goals in Settings
+  const hgInputs = { steps: 'hgSteps', active: 'hgActive', exercise: 'hgExercise', sleep: 'hgSleep' };
+  const showHealthGoals = () => { for (const [id, el] of Object.entries(hgInputs)) $(el).value = hGoal(id); };
+  for (const [id, el] of Object.entries(hgInputs)) $(el).onchange = () => {
+    const v = parseFloat($(el).value); S.hGoals = Object.assign({}, S.hGoals, { [id]: isFinite(v) && v >= 0 ? v : H_GOALS[id] });
+    showHealthGoals(); touch(); save(); renderHealth();
+  };
+  showHealthGoals();
 
   // ---------- Wiring ----------
   $('doneBtn').onclick = (e) => logSet('push', dayGoal(todayKey()), e);
